@@ -1,0 +1,52 @@
+:root {
+  /* 60% Main Color: Midnight Black */
+  --bg-midnight: #05060a;
+  --bg-midnight-elevated: #0a0d14;
+  --bg-midnight-card: #0e121b;
+
+  /* 30% Second Color: Pure White with touches of Sand Beige */
+  --text-pure-white: #ffffff;
+  --text-soft-white: #f2f3f5;
+  --accent-sand-beige: #e4d5b7;
+  --accent-sand-muted: rgba(228, 213, 183, 0.62);
+  --border-sand-subtle: rgba(228, 213, 183, 0.18);
+  --surface-sand-tint: rgba(228, 213, 183, 0.045);
+
+  /* 10% Third Color: Lime Green */
+  --accent-lime: #9eff1a;
+  --accent-lime-strong: #80e600;
+  --accent-lime-glow: rgba(158, 255, 26, 0.28);
+  --accent-lime-subtle: rgba(158, 255, 26, 0.11);
+
+  /* 5% Home Page Subtle Light Energy Gold */
+  --accent-energy-gold: #f0d48a;
+  --accent-energy-gold-line: rgba(240, 212, 138, 0.24);
+  --accent-energy-gold-glow: rgba(240, 212, 138, 0.09);
+
+  /* Typography */
+  --font-display: 'Syne', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-midnight);
+  color: var(--text-pure-white);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
