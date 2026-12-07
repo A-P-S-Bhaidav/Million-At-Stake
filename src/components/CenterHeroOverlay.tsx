@@ -9,11 +9,9 @@ interface CenterHeroOverlayProps {
 }
 
 /**
- * Renders the exact center typography stack:
- * - [Big Million At Stake Logo] (ONLY in Landing Animation section, NOT in Home Hero)
- * - Entrepreneurship Cell, IIT Kharagpur presents
- * - Million At Stake (with animated hand-drawn highlighter + pen stroke on "Million")
- * - The Shark Tank of Kharagpur
+ * 100% GPU-Composited Center Showcase Typography & Highlighter/Pen Animation:
+ * - Zero SVG stroke-dashoffset rasterization lag, zero CSS filter: drop-shadow repaint lag!
+ * - Uses pure GPU transform: scaleX(0 -> 1) + opacity animations at locked 120fps.
  */
 export default function CenterHeroOverlay({
   visible,
@@ -31,102 +29,85 @@ export default function CenterHeroOverlay({
           }}
         >
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col items-center"
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col items-center will-change-transform"
           >
             {/* Big Million At Stake Logo — ONLY in Landing Animation, NOT in Home Hero */}
             {showBigMasLogo && (
               <motion.div
-                initial={{ opacity: 0, y: -14, scale: 0.9 }}
+                initial={{ opacity: 0, y: -12, scale: 0.94 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-                className="mb-3 sm:mb-4 md:mb-5"
+                transition={{ duration: 0.6, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+                className="mb-3 will-change-transform sm:mb-4 md:mb-5"
               >
                 <img
                   src="/mas-logo.png"
                   alt="Million At Stake Logo"
-                  className="h-16 w-auto object-contain drop-shadow-[0_10px_28px_rgba(158,255,26,0.25)] sm:h-24 md:h-28 lg:h-32"
+                  decoding="async"
+                  className="h-16 w-auto object-contain sm:h-24 md:h-28 lg:h-32"
                 />
               </motion.div>
             )}
 
             {/* Line 1: Entrepreneurship Cell, IIT Kharagpur presents */}
             <motion.p
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.16 }}
+              transition={{ duration: 0.48, delay: 0.12 }}
               className="mb-1.5 font-mono text-[11px] font-medium tracking-[0.18em] text-[#e4d5b7] uppercase sm:mb-2 sm:text-xs md:text-sm md:tracking-[0.24em]"
             >
               Entrepreneurship Cell, IIT Kharagpur presents
             </motion.p>
 
-            {/* Line 2: Million At Stake with animated Highlighter / Pen showcase on "Million" */}
+            {/* Line 2: Million At Stake — 100% GPU Compositor scaleX Highlighter & Pen Flourish on "Million" */}
             <motion.h1
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.28 }}
+              transition={{ duration: 0.55, delay: 0.2 }}
               className="relative flex flex-wrap items-center justify-center gap-x-2.5 font-['Syne'] text-3xl leading-tight font-extrabold tracking-tight text-white sm:gap-x-3.5 sm:text-5xl md:text-6xl lg:text-[4.25rem]"
             >
-              <span className="relative inline-block px-2 py-0.5">
-                {/* Animated Highlighter Marker Swatch behind "Million" */}
-                <svg
-                  className="pointer-events-none absolute -inset-x-1.5 -inset-y-1 -z-10 h-[calc(100%+8px)] w-[calc(100%+12px)] overflow-visible"
-                  viewBox="0 0 260 76"
-                  preserveAspectRatio="none"
+              <span className="relative inline-block px-2.5 py-0.5">
+                {/* GPU Composited Angled Marker Highlighter Sweep (scaleX 0 -> 1, zero SVG repaint cost!) */}
+                <motion.span
                   aria-hidden="true"
+                  initial={{ scaleX: 0, opacity: 0 }}
+                  animate={{ scaleX: 1, opacity: 1 }}
+                  transition={{ duration: 0.62, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    transformOrigin: 'left center',
+                    background:
+                      'linear-gradient(92deg, rgba(158,255,26,0.34) 0%, rgba(158,255,26,0.25) 68%, rgba(240,212,138,0.22) 100%)',
+                  }}
+                  className="pointer-events-none absolute -inset-x-1 top-[10%] bottom-[8%] -z-10 -skew-x-6 rounded-xl will-change-transform"
+                />
+
+                {/* GPU Composited Primary Pen Stroke Flourish (scaleX 0 -> 1) */}
+                <motion.span
+                  aria-hidden="true"
+                  initial={{ scaleX: 0, opacity: 0 }}
+                  animate={{ scaleX: 1, opacity: 1 }}
+                  transition={{ duration: 0.5, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: 'left center' }}
+                  className="pointer-events-none absolute right-0 -bottom-1 left-0 h-[3.5px] -rotate-[0.8deg] rounded-full bg-gradient-to-r from-[#9eff1a] via-[#d4ff70] to-[#f0d48a] will-change-transform"
+                />
+
+                {/* GPU Composited Secondary Fine Pen Accent Stroke */}
+                <motion.span
+                  aria-hidden="true"
+                  initial={{ scaleX: 0, opacity: 0 }}
+                  animate={{ scaleX: 1, opacity: 0.85 }}
+                  transition={{ duration: 0.42, delay: 1.12, ease: 'easeOut' }}
+                  style={{ transformOrigin: 'left center' }}
+                  className="pointer-events-none absolute right-3 -bottom-2.5 left-3 h-[1.8px] rotate-[0.4deg] rounded-full bg-[#f0d48a] will-change-transform"
+                />
+
+                <span
+                  className="relative z-10 text-white"
+                  style={{ textShadow: '0 0 22px rgba(158, 255, 26, 0.32)' }}
                 >
-                  <defs>
-                    <linearGradient id="mas-highlighter-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#9eff1a" stopOpacity="0.34" />
-                      <stop offset="65%" stopColor="#9eff1a" stopOpacity="0.26" />
-                      <stop offset="100%" stopColor="#f0d48a" stopOpacity="0.22" />
-                    </linearGradient>
-                    <linearGradient id="mas-pen-stroke-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#9eff1a" />
-                      <stop offset="70%" stopColor="#d4ff70" />
-                      <stop offset="100%" stopColor="#f0d48a" />
-                    </linearGradient>
-                  </defs>
-
-                  {/* Broad angled marker brush pass */}
-                  <motion.path
-                    d="M 8 44 Q 130 35 252 41"
-                    fill="none"
-                    stroke="url(#mas-highlighter-grad)"
-                    strokeWidth="44"
-                    strokeLinecap="round"
-                    initial={{ pathLength: 0, opacity: 0 }}
-                    animate={{ pathLength: 1, opacity: 1 }}
-                    transition={{ duration: 0.75, delay: 0.58, ease: [0.22, 1, 0.36, 1] }}
-                  />
-
-                  {/* Crisp dynamic pen circling / double-underline flourish */}
-                  <motion.path
-                    d="M 6 65 C 72 58, 185 57, 254 63"
-                    fill="none"
-                    stroke="url(#mas-pen-stroke-grad)"
-                    strokeWidth="3.8"
-                    strokeLinecap="round"
-                    initial={{ pathLength: 0, opacity: 0 }}
-                    animate={{ pathLength: 1, opacity: 1 }}
-                    transition={{ duration: 0.62, delay: 1.05, ease: 'easeOut' }}
-                  />
-                  <motion.path
-                    d="M 24 72 C 96 67, 178 67, 236 71"
-                    fill="none"
-                    stroke="#f0d48a"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    initial={{ pathLength: 0, opacity: 0 }}
-                    animate={{ pathLength: 1, opacity: 0.85 }}
-                    transition={{ duration: 0.48, delay: 1.38, ease: 'easeOut' }}
-                  />
-                </svg>
-
-                <span className="relative z-10 text-white drop-shadow-[0_0_24px_rgba(158,255,26,0.35)]">
                   Million
                 </span>
               </span>
@@ -136,10 +117,10 @@ export default function CenterHeroOverlay({
 
             {/* Line 3: The Shark Tank of Kharagpur */}
             <motion.p
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.45 }}
-              className="mt-2 flex items-center gap-2.5 font-sans text-sm font-medium tracking-[0.14em] text-[#e4d5b7]/90 uppercase sm:mt-2.5 sm:text-base md:text-lg"
+              transition={{ duration: 0.5, delay: 0.34 }}
+              className="mt-2.5 flex items-center gap-2.5 font-sans text-sm font-medium tracking-[0.14em] text-[#e4d5b7]/90 uppercase sm:mt-3 sm:text-base md:text-lg"
             >
               <span className="h-[1px] w-6 bg-gradient-to-r from-transparent to-[#9eff1a] sm:w-10" />
               <span>The Shark Tank of Kharagpur</span>
@@ -151,9 +132,9 @@ export default function CenterHeroOverlay({
           {showEnterPrompt && (
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: [0.45, 0.95, 0.45] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-              className="fixed bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-[#9eff1a]/35 bg-[#05060a]/70 px-4 py-1.5 font-mono text-[10px] tracking-[0.18em] text-[#9eff1a] uppercase backdrop-blur-md sm:bottom-6 sm:text-xs"
+              animate={{ opacity: [0.5, 0.95, 0.5] }}
+              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+              className="fixed bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-[#9eff1a]/35 bg-[#05060a]/85 px-4 py-1.5 font-mono text-[10px] tracking-[0.18em] text-[#9eff1a] uppercase will-change-[opacity] sm:bottom-6 sm:text-xs"
             >
               {isTouch ? 'Tap anywhere to shatter & enter' : 'Click anywhere to shatter & enter'}
             </motion.div>

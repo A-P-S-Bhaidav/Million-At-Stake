@@ -347,10 +347,10 @@ export default function PageRoadHomePage({
         aria-hidden="true"
       />
 
-      {/* Ambient Underwater Blurred Roaming 3D Shark following user across the Home Page! */}
+      {/* Ambient Underwater Blurred Roaming 3D Shark following user across the Home Page (idle when on Hero)! */}
       <UnderwaterAmbientShark
         metrics={metrics}
-        visibleOpacity={activeIndex === 0 ? 0.08 : 0.36}
+        visibleOpacity={activeIndex === 0 ? 0 : 0.36}
         paused={ambientPaused}
       />
 
@@ -429,6 +429,7 @@ export default function PageRoadHomePage({
                 section: sec,
                 metrics,
                 isHeroActive: idx === 0 && heroSimActive,
+                isSectionActive: activeIndex === idx,
                 ambientPaused,
               })}
             </section>

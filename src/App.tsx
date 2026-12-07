@@ -54,8 +54,8 @@ export default function App() {
 
   return (
     <main className="relative h-[100dvh] w-full overflow-hidden bg-[#05060a]">
-      {/* Home Page mounts cleanly behind the landing screen once stabilized so it reveals instantaneously behind falling glass shards */}
-      {(phase === 'shattering' || phase === 'home' || landingStabilized) && (
+      {/* Mount Home Page ONLY once Landing unmounts into Shatter -> strictly ONE active 3D WebGL scene at all times (zero lag during Highlight animation!) */}
+      {(phase === 'shattering' || phase === 'home') && (
         <PageRoadHomePage metrics={metrics} isRevealed={phase === 'home'} />
       )}
 

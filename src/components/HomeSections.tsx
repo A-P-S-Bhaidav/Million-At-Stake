@@ -83,7 +83,7 @@ function PlaceholderVault({
 }) {
   return (
     <div
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e4d5b7]/16 bg-[#0a0e18]/80 p-4 shadow-[0_14px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(240,212,138,0.12)] backdrop-blur-md transition-colors duration-300 hover:border-[#9eff1a]/45 sm:p-5 ${className}`}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e4d5b7]/16 bg-[#0a0e18]/90 p-4 shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(240,212,138,0.12)] transition-colors duration-300 hover:border-[#9eff1a]/45 sm:p-5 ${className}`}
     >
       <div className="flex items-center gap-2.5">
         <span className="h-2 w-2 rounded-full bg-[#9eff1a] shadow-[0_0_8px_rgba(158,255,26,0.5)]" />
@@ -123,11 +123,13 @@ export function renderHomeSectionContent({
   section,
   metrics,
   isHeroActive,
+  isSectionActive,
   ambientPaused,
 }: {
   section: HomeSectionDef;
   metrics: ViewportMetrics;
   isHeroActive: boolean;
+  isSectionActive: boolean;
   ambientPaused: boolean;
 }) {
   switch (section.id) {
@@ -167,7 +169,12 @@ export function renderHomeSectionContent({
       );
 
     case 'mas-timeline':
-      return <SharkTimelineSection metrics={metrics} paused={ambientPaused} />;
+      return (
+        <SharkTimelineSection
+          metrics={metrics}
+          paused={ambientPaused || !isSectionActive}
+        />
+      );
 
     case 'register':
       return (
@@ -178,14 +185,14 @@ export function renderHomeSectionContent({
               label="Registration Brief Placeholder"
               className="min-h-[140px] lg:col-span-5 lg:min-h-[360px]"
             />
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#f0d48a]/25 bg-[#090d16]/85 p-4 backdrop-blur-md sm:p-6 lg:col-span-7">
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#f0d48a]/25 bg-[#090d16]/85 p-4 sm:p-6 lg:col-span-7">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <PlaceholderVault label="Input Placeholder 01" showBars={false} />
                 <PlaceholderVault label="Input Placeholder 02" showBars={false} />
                 <PlaceholderVault label="Input Placeholder 03" showBars={false} />
                 <PlaceholderVault label="Input Placeholder 04" showBars={false} />
               </div>
-              <div className="flex h-12 w-full items-center justify-center rounded-xl border border-[#9eff1a] bg-[#9eff1a]/15 font-mono text-xs font-semibold tracking-[0.18em] text-[#9eff1a] uppercase shadow-[0_0_24px_rgba(158,255,26,0.16)]">
+              <div className="flex h-12 w-full items-center justify-center rounded-xl border border-[#9eff1a] bg-[#9eff1a]/15 font-mono text-xs font-semibold tracking-[0.18em] text-[#9eff1a] uppercase">
                 Action Placeholder
               </div>
             </div>
@@ -194,7 +201,12 @@ export function renderHomeSectionContent({
       );
 
     case 'gallery':
-      return <GallerySection metrics={metrics} paused={ambientPaused} />;
+      return (
+        <GallerySection
+          metrics={metrics}
+          paused={ambientPaused || !isSectionActive}
+        />
+      );
 
     case 'previous-investors-startups':
       return (
