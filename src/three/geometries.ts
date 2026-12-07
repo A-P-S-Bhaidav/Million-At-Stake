@@ -728,9 +728,125 @@ export function create3DSharkHullRig() {
 }
 
 /**
+ * Draws precision monumental architectural glyphs for 'M', 'A', 'S' onto a 2D canvas context
+ * centered at (cx, cy) with capHeight = 280 and stroke weight = 50, engineered with generous
+ * open counters on 'S' so 3D coin medallions form a razor-sharp, balanced 'S' on mobile & desktop.
+ */
+function drawArchitecturalMASLetter(
+  ctx: CanvasRenderingContext2D,
+  letter: 'M' | 'A' | 'S',
+  cx: number,
+  cy: number
+) {
+  const H = 280;
+  const top = cy - H * 0.5;
+  const bot = cy + H * 0.5;
+
+  ctx.save();
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'miter';
+
+  if (letter === 'M') {
+    // Monumental architectural M (width 272, crisp vertical pillars + deep central V-vertex)
+    const w = 272;
+    const sw = 50;
+    const left = cx - w * 0.5;
+    const right = cx + w * 0.5;
+
+    ctx.beginPath();
+    ctx.moveTo(left, bot);
+    ctx.lineTo(left, top);
+    ctx.lineTo(left + sw * 1.18, top);
+    ctx.lineTo(cx, cy + 28);
+    ctx.lineTo(right - sw * 1.18, top);
+    ctx.lineTo(right, top);
+    ctx.lineTo(right, bot);
+    ctx.lineTo(right - sw, bot);
+    ctx.lineTo(right - sw, top + 96);
+    ctx.lineTo(cx + 16, bot - 26);
+    ctx.lineTo(cx - 16, bot - 26);
+    ctx.lineTo(left + sw, top + 96);
+    ctx.lineTo(left + sw, bot);
+    ctx.closePath();
+    ctx.fill();
+  } else if (letter === 'A') {
+    // Monumental architectural A (width 256, open apex counter + crisp crossbar)
+    const w = 256;
+    const sw = 52;
+    const apexHalf = 28;
+
+    ctx.beginPath();
+    // Outer A triangle
+    ctx.moveTo(cx - w * 0.5, bot);
+    ctx.lineTo(cx - apexHalf, top);
+    ctx.lineTo(cx + apexHalf, top);
+    ctx.lineTo(cx + w * 0.5, bot);
+    ctx.lineTo(cx + w * 0.5 - sw * 1.06, bot);
+    ctx.lineTo(cx + 46, cy + 68);
+    ctx.lineTo(cx - 46, cy + 68);
+    ctx.lineTo(cx - w * 0.5 + sw * 1.06, bot);
+    ctx.closePath();
+
+    // Inner triangular counter hole (even-odd cutout for crisp open A window!)
+    ctx.moveTo(cx, top + 68);
+    ctx.lineTo(cx - 32, cy + 22);
+    ctx.lineTo(cx + 32, cy + 22);
+    ctx.closePath();
+    ctx.fill('evenodd');
+  } else if (letter === 'S') {
+    // Classic high-legibility geometric 'S' spine stroked with crisp 50px ribbon:
+    // Balanced 216 x 280 proportion with wide-open upper & lower bowls so coins NEVER clog or distort!
+    const sw = 48;
+    const rxTop = 78;
+    const rxBot = 84;
+    const yTopCenter = top + 72; // upper bowl center
+    const yBotCenter = bot - 74; // lower bowl center
+
+    ctx.lineWidth = sw;
+    ctx.lineCap = 'butt';
+
+    ctx.beginPath();
+    // Start at upper-right terminal with clean opening below it
+    ctx.moveTo(cx + rxTop * 0.94, yTopCenter - 12);
+    // Smooth top arch curving up to top crest and around upper-left bowl
+    ctx.bezierCurveTo(
+      cx + rxTop * 0.88,
+      top + sw * 0.5 - 2,
+      cx - rxTop * 0.96,
+      top + sw * 0.5 - 2,
+      cx - rxTop * 0.96,
+      yTopCenter + 2
+    );
+    // Sweeping S-spine diagonal from upper-left bowl cleanly across center to lower-right bowl
+    ctx.bezierCurveTo(
+      cx - rxTop * 0.96,
+      cy - 14,
+      cx + rxBot * 0.98,
+      cy + 10,
+      cx + rxBot * 0.98,
+      yBotCenter - 2
+    );
+    // Smooth bottom bowl curving down to baseline crest and up to lower-left terminal
+    ctx.bezierCurveTo(
+      cx + rxBot * 0.98,
+      bot - sw * 0.5 + 2,
+      cx - rxBot * 0.94,
+      bot - sw * 0.5 + 2,
+      cx - rxBot * 0.98,
+      yBotCenter + 10
+    );
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+/**
  * Samples a large, monumental 3D-extruded "M A S" formation in Three.js world space.
- * Includes front face (+Z), extruded 3D side bevel walls (-Z..+Z), and back face (-Z)
- * so MAS looks genuinely 3D and big!
+ * Uses custom architectural M-A-S geometry + uniform full-height stratified sampling + crisp front contour rim
+ * so 'M', 'A', and 'S' look razor-sharp, balanced, and genuinely 3D on both mobile and desktop!
  */
 export function sample3DExtrudedMAS({
   totalCount,
@@ -743,40 +859,50 @@ export function sample3DExtrudedMAS({
   centerYWorld: number;
   extrudeDepth: number;
 }): Mas3DTarget[] {
-  const W = 1200;
-  const H = 380;
+  const W = 1400;
+  const H = 420;
   const off = document.createElement('canvas');
   off.width = W;
   off.height = H;
   const ctx = off.getContext('2d')!;
 
   const letters: ['M', 'A', 'S'] = ['M', 'A', 'S'];
-  const weights = [0.38, 0.32, 0.3];
-  const fontSize = 270;
-  const letterGap = 54;
-  const fontSpec = `800 ${fontSize}px "Syne", "Plus Jakarta Sans", sans-serif`;
+  const letterWidths = [272, 256, 218];
+  const weights = [0.37, 0.32, 0.31];
+  const letterGap = 86;
 
-  ctx.font = fontSpec;
-  const widths = letters.map((ch) => ctx.measureText(ch).width);
-  const totalPxW = widths[0] + widths[1] + widths[2] + letterGap * 2;
+  const totalPxW =
+    letterWidths[0] + letterWidths[1] + letterWidths[2] + letterGap * 2;
 
   let cursor = W * 0.5 - totalPxW * 0.5;
   const centers = letters.map((_, idx) => {
-    const c = cursor + widths[idx] * 0.5;
-    cursor += widths[idx] + letterGap;
+    const c = cursor + letterWidths[idx] * 0.5;
+    cursor += letterWidths[idx] + letterGap;
     return c;
   });
 
-  const worldPerPx = worldSpanX / Math.max(400, totalPxW);
+  const worldPerPx = worldSpanX / totalPxW;
   const targets: Mas3DTarget[] = [];
+
+  // Deterministic shuffle so uniform subset covers 100% of top, middle, and bottom of every letter!
+  const deterministicShuffle = <T,>(arr: T[], seedOffset: number): T[] => {
+    let seed = 1337 + seedOffset * 977;
+    const nextRand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(nextRand() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  };
 
   letters.forEach((ch, lIdx) => {
     ctx.clearRect(0, 0, W, H);
-    ctx.font = fontSpec;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(ch, centers[lIdx], H * 0.5);
+    drawArchitecturalMASLetter(ctx, ch, centers[lIdx], H * 0.5);
 
     const img = ctx.getImageData(0, 0, W, H).data;
     const inside = (x: number, y: number) => {
@@ -806,42 +932,67 @@ export function sample3DExtrudedMAS({
       }
     }
 
-    const quota = Math.max(120, Math.round(totalCount * weights[lIdx]));
-    // 48% front gleaming face, 38% 3D extruded Z-walls along letter edges, 14% back structural depth face
-    const frontQuota = Math.floor(quota * 0.48);
-    const wallQuota = Math.floor(quota * 0.38);
-    const backQuota = Math.max(0, quota - frontQuota - wallQuota);
+    deterministicShuffle(edgePts, lIdx * 3 + 1);
+    deterministicShuffle(facePts, lIdx * 3 + 2);
 
-    const facePool = facePts.length > 0 ? facePts : edgePts;
-    for (let i = 0; i < frontQuota && facePool.length > 0; i++) {
-      const pt = facePool[(i * 7) % facePool.length];
+    const quota = Math.max(120, Math.round(totalCount * weights[lIdx]));
+    // 26% crisp front-face contour rim (+Z), 36% uniform front-face interior (+Z), 28% 3D Z-extruded side walls, 10% back depth rim (-Z)
+    const frontEdgeQuota = Math.floor(quota * 0.26);
+    const frontFillQuota = Math.floor(quota * 0.36);
+    const wallQuota = Math.floor(quota * 0.28);
+    const backQuota = Math.max(0, quota - frontEdgeQuota - frontFillQuota - wallQuota);
+
+    // 1. Crisp front-face perimeter contour ring (+Z) so 'S', 'A', 'M' outlines are laser-sharp!
+    for (let i = 0; i < frontEdgeQuota && edgePts.length > 0; i++) {
+      const idx = Math.floor(((i + 0.5) / frontEdgeQuota) * edgePts.length) % edgePts.length;
+      const pt = edgePts[idx];
       targets.push({
-        x: pt.x + (Math.random() - 0.5) * 0.035,
-        y: pt.y + (Math.random() - 0.5) * 0.035,
-        z: extrudeDepth * 0.5 + (Math.random() - 0.5) * 0.03,
+        x: pt.x,
+        y: pt.y,
+        z: extrudeDepth * 0.5,
         letterIndex: lIdx as 0 | 1 | 2,
         isSideWall: false,
-        tint: Math.random() > 0.86 ? 'lime' : 'white',
+        tint: i % 8 === 0 ? 'lime' : 'white',
         disintegrationOrder: 0,
       });
     }
 
+    // 2. Uniform full-height front-face interior fill (+Z)
+    const facePool = facePts.length > 0 ? facePts : edgePts;
+    for (let i = 0; i < frontFillQuota && facePool.length > 0; i++) {
+      const idx = Math.floor(((i + 0.5) / frontFillQuota) * facePool.length) % facePool.length;
+      const pt = facePool[idx];
+      targets.push({
+        x: pt.x + (Math.random() - 0.5) * 0.02,
+        y: pt.y + (Math.random() - 0.5) * 0.02,
+        z: extrudeDepth * 0.5 + (Math.random() - 0.5) * 0.02,
+        letterIndex: lIdx as 0 | 1 | 2,
+        isSideWall: false,
+        tint: i % 10 === 0 ? 'lime' : 'white',
+        disintegrationOrder: 0,
+      });
+    }
+
+    // 3. True 3D Z-extruded side walls (-Z..+Z)
     for (let i = 0; i < wallQuota && edgePts.length > 0; i++) {
-      const pt = edgePts[(i * 5) % edgePts.length];
-      const zLayer = (Math.random() - 0.5) * extrudeDepth;
+      const idx = Math.floor(((i + 0.5) / wallQuota) * edgePts.length) % edgePts.length;
+      const pt = edgePts[idx];
+      const zLayer = -extrudeDepth * 0.48 + ((i % 5) / 4) * extrudeDepth * 0.86;
       targets.push({
         x: pt.x,
         y: pt.y,
         z: zLayer,
         letterIndex: lIdx as 0 | 1 | 2,
         isSideWall: true,
-        tint: zLayer > 0 ? 'sand' : Math.random() > 0.45 ? 'gold' : 'lime',
+        tint: zLayer > 0 ? 'sand' : i % 3 === 0 ? 'lime' : 'gold',
         disintegrationOrder: 0,
       });
     }
 
-    for (let i = 0; i < backQuota && facePool.length > 0; i++) {
-      const pt = facePool[(i * 11) % facePool.length];
+    // 4. Back structural depth face (-Z)
+    for (let i = 0; i < backQuota && edgePts.length > 0; i++) {
+      const idx = Math.floor(((i + 0.5) / backQuota) * edgePts.length) % edgePts.length;
+      const pt = edgePts[idx];
       targets.push({
         x: pt.x,
         y: pt.y,
@@ -854,7 +1005,7 @@ export function sample3DExtrudedMAS({
     }
   });
 
-  // Sort/assign smooth continuous disintegrationOrder along X so M -> A -> S forms continuously as the shark flies across!
+  // Assign smooth continuous disintegrationOrder along X so M -> A -> S forms continuously as the shark flies across
   let minX = Infinity;
   let maxX = -Infinity;
   for (const t of targets) {
@@ -866,7 +1017,7 @@ export function sample3DExtrudedMAS({
     const normX = (t.x - minX) / spanX;
     t.disintegrationOrder = Math.max(
       0,
-      Math.min(1, normX * 0.88 + (Math.random() * 0.12))
+      Math.min(1, normX * 0.88 + Math.random() * 0.12)
     );
   }
 

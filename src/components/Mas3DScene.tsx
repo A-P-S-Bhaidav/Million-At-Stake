@@ -461,6 +461,8 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
       const coinBaseRadius =
         metrics.tier === 'mobile' ? 0.076 : metrics.tier === 'tablet' ? 0.086 : 0.095;
 
+      const initDummy = new THREE.Object3D();
+
       for (let i = 0; i < mainCount; i++) {
         const tgt = masTargets[i];
         // Position on 3D circular hero medallion disc
@@ -483,6 +485,16 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
           ((dy - 0.45) / Math.max(0.1, medR) + 1) * 0.16 +
           Math.random() * 0.14;
 
+        const initX = startImmediatelyStable ? tgt.x : edgeX;
+        const initY = startImmediatelyStable ? tgt.y : edgeY;
+        const initZ = startImmediatelyStable ? tgt.z : edgeZ;
+        const initRx = startImmediatelyStable ? 0 : Math.random() * Math.PI * 2;
+        const initRy = startImmediatelyStable ? 0 : Math.random() * Math.PI * 2;
+        const initRz = startImmediatelyStable ? 0 : Math.random() * Math.PI * 2;
+        const initScale = startImmediatelyStable
+          ? coinBaseRadius * (tgt.isSideWall ? 0.92 : 1.05)
+          : coinBaseRadius;
+
         particles[i] = {
           startX: edgeX,
           startY: edgeY,
@@ -493,33 +505,36 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
           snapThreshold: Math.max(0.02, Math.min(0.98, rawSnap)),
           snapped: false,
           submerged: false,
-          x: startImmediatelyStable ? tgt.x : edgeX,
-          y: startImmediatelyStable ? tgt.y : edgeY,
-          z: startImmediatelyStable ? tgt.z : edgeZ,
+          x: initX,
+          y: initY,
+          z: initZ,
           vx: 0,
           vy: 0,
           vz: 0,
-          rx: Math.random() * Math.PI * 2,
-          ry: Math.random() * Math.PI * 2,
-          rz: Math.random() * Math.PI * 2,
+          rx: initRx,
+          ry: initRy,
+          rz: initRz,
           vrx: (Math.random() - 0.5) * 4.5,
           vry: (Math.random() - 0.5) * 5.2,
           vrz: (Math.random() - 0.5) * 3.5,
           baseScale: coinBaseRadius * (tgt.isSideWall ? 0.92 : 1.05),
-          currentScale: startImmediatelyStable
-            ? coinBaseRadius * (tgt.isSideWall ? 0.92 : 1.05)
-            : coinBaseRadius,
+          currentScale: initScale,
           tx: tgt.x,
           ty: tgt.y,
           tz: tgt.z,
           masTint: tgt.tint,
-          // Continuous shark disintegration release T spanning 0.04 (start) -> 0.94 (end)!
           releaseT: 0.04 + tgt.disintegrationOrder * 0.88,
           releasedFromShark: startImmediatelyStable,
           releasePos: new THREE.Vector3(),
           energy: 0,
           seed: Math.random() * Math.PI * 2,
         };
+
+        initDummy.position.set(initX, initY, initZ);
+        initDummy.rotation.set(initRx, initRy, initRz);
+        initDummy.scale.set(initScale, initScale, initScale);
+        initDummy.updateMatrix();
+        mainInstanced.setMatrixAt(i, initDummy.matrix);
 
         const c =
           tgt.tint === 'lime'
@@ -531,6 +546,7 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
             : COLOR_WHITE;
         mainInstanced.setColorAt(i, startImmediatelyStable ? c : COLOR_WHITE);
       }
+      mainInstanced.instanceMatrix.needsUpdate = true;
       if (mainInstanced.instanceColor) mainInstanced.instanceColor.needsUpdate = true;
 
       // Color Recurring 3D Shark particles (eyes, sharp white teeth, dorsal/side fins, body)
