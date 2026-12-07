@@ -345,15 +345,22 @@ const MasDynamicScene = forwardRef(function MasDynamicScene(
       const cx = st.W * 0.5;
       const cy = st.H * metrics.titleCenterYRatio;
 
-      const titleSize =
+      let titleSize =
         st.W < 640
-          ? Math.min(st.W * 0.088, 34)
+          ? Math.min(st.W * 0.072, 30)
           : st.W < 1024
-          ? Math.min(st.W * 0.068, 52)
-          : Math.min(st.W * 0.052, 68);
+          ? Math.min(st.W * 0.062, 48)
+          : Math.min(st.W * 0.05, 66);
 
       ctx.save();
       ctx.font = `800 ${Math.round(titleSize)}px "Syne", sans-serif`;
+      const fullMeasured = ctx.measureText(TITLE_TEXT).width;
+      const maxAllowedWidth = st.W * (st.W < 640 ? 0.84 : 0.82);
+      if (fullMeasured > maxAllowedWidth && fullMeasured > 0) {
+        titleSize = Math.floor(titleSize * (maxAllowedWidth / fullMeasured));
+        ctx.font = `800 ${titleSize}px "Syne", sans-serif`;
+      }
+
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -369,7 +376,7 @@ const MasDynamicScene = forwardRef(function MasDynamicScene(
         st.stage === STAGES.TYPEWRITER || Math.sin(st.globalTime * 5.2) > -0.15;
       if (showCaret) {
         const textWidth = ctx.measureText(shown).width;
-        const caretX = cx + textWidth * 0.5 + (st.W < 640 ? 5 : 8);
+        const caretX = cx + textWidth * 0.5 + (st.W < 640 ? 4 : 8);
         const caretH = titleSize * 0.86;
         ctx.fillStyle = '#9eff1a';
         ctx.fillRect(caretX, cy - caretH * 0.5, st.W < 640 ? 2.5 : 3.5, caretH);
@@ -378,19 +385,22 @@ const MasDynamicScene = forwardRef(function MasDynamicScene(
       // Subtle executive tag above title & interactive prompt on stabilized landing page
       if (st.stage === STAGES.STABLE) {
         const subAlpha = Math.min(1, st.stageTime * 1.4);
-        ctx.font = `500 ${st.W < 640 ? 10 : 12}px "JetBrains Mono", monospace`;
-        ctx.fillStyle = `rgba(228, 213, 183, ${(0.72 * subAlpha).toFixed(3)})`;
-        ctx.letterSpacing = '0.24em';
-        ctx.fillText('E-CELL IIT KHARAGPUR PRESENTS', cx, cy - titleSize * 0.88);
+        ctx.font = `500 ${st.W < 640 ? 9 : 12}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = `rgba(228, 213, 183, ${(0.74 * subAlpha).toFixed(3)})`;
+        ctx.letterSpacing = st.W < 640 ? '0.16em' : '0.24em';
+        ctx.fillText('E-CELL IIT KHARAGPUR PRESENTS', cx, cy - titleSize * 1.05);
 
         if (mode === 'landing') {
           const pulse = 0.58 + 0.32 * Math.sin(st.globalTime * 2.6);
-          ctx.font = `500 ${st.W < 640 ? 11 : 12}px "JetBrains Mono", monospace`;
+          ctx.font = `500 ${st.W < 640 ? 10 : 12}px "JetBrains Mono", monospace`;
+          ctx.letterSpacing = '0.08em';
           ctx.fillStyle = `rgba(158, 255, 26, ${(pulse * subAlpha).toFixed(3)})`;
           ctx.fillText(
-            metrics.isTouch ? '[ TAP ANYWHERE TO SHATTER & ENTER ]' : '[ CLICK ANYWHERE TO SHATTER & ENTER ]',
+            metrics.isTouch
+              ? '[ TAP ANYWHERE TO SHATTER & ENTER ]'
+              : '[ CLICK ANYWHERE TO SHATTER & ENTER ]',
             cx,
-            st.H * 0.935
+            st.H * 0.94
           );
         }
       }
@@ -645,8 +655,8 @@ const MasDynamicScene = forwardRef(function MasDynamicScene(
             // Spring attraction to crisp M / A / S target coordinate
             const dx = p.tx - p.x;
             const dy = p.ty - p.y;
-            const springK = st.stage === STAGES.FORM_MAS ? 13.5 : 18.0;
-            const damping = st.stage === STAGES.FORM_MAS ? 0.84 : 0.82;
+            const springK = st.stage === STAGES.FORM_MAS ? 16.5 : 19.0;
+            const damping = st.stage === STAGES.FORM_MAS ? 0.83 : 0.82;
 
             p.vx += dx * springK * dt;
             p.vy += dy * springK * dt;
@@ -718,7 +728,7 @@ const MasDynamicScene = forwardRef(function MasDynamicScene(
             scatter: Math.min(1, totalScatterEnergy / 45),
           });
 
-          if (st.stageTime >= 2.48) {
+          if (st.stageTime >= 2.92) {
             st.stage = STAGES.TYPEWRITER;
             st.stageTime = 0;
             st.typedChars = 0;
@@ -738,10 +748,13 @@ const MasDynamicScene = forwardRef(function MasDynamicScene(
             scatter: Math.min(1, totalScatterEnergy / 45),
           });
 
-          if (st.typedChars >= TITLE_TEXT.length && st.stageTime >= TITLE_TEXT.length * charInterval + 0.28) {
+          if (
+            st.typedChars >= TITLE_TEXT.length &&
+            st.stageTime >= TITLE_TEXT.length * charInterval + 0.28
+          ) {
             st.stage = STAGES.STABLE;
             st.stageTime = 0;
-            // Launch first post-stabilization shark smoothly after 2.0s (or gentle initial beat)
+            // Launch jumping sharks every 2 seconds from each end one by one
             st.recurringShark.cooldown = 2.0;
             if (!st.stabilizedNotified) {
               st.stabilizedNotified = true;
@@ -808,9 +821,6 @@ const MasDynamicScene = forwardRef(function MasDynamicScene(
             scatter: Math.min(1, totalScatterEnergy / 38),
           });
         }
-
-        // Draw "Million At Stake" typewriter text in exact center of screen
-        drawTypewriterCenterTitle(st);
       }
 
       // Decay pointer impulse velocity smoothly
@@ -820,19 +830,39 @@ const MasDynamicScene = forwardRef(function MasDynamicScene(
       // 3. Render dynamic pouring/rippling water surface along the bottom
       st.water.render(ctx, st.lighting);
 
+      // 4. Render "Million At Stake" typewriter text at exact center & stabilized enter cue above water
+      if (
+        st.stage === STAGES.FORM_MAS ||
+        st.stage === STAGES.TYPEWRITER ||
+        st.stage === STAGES.STABLE
+      ) {
+        drawTypewriterCenterTitle(st);
+      }
+
       ctx.restore();
     };
 
-    if (logoImg.complete && logoImg.naturalWidth > 0) {
+    const bootWhenReady = async () => {
+      try {
+        if (document.fonts?.ready) {
+          await Promise.race([
+            document.fonts.ready,
+            new Promise((r) => setTimeout(r, 450)),
+          ]);
+        }
+      } catch {
+        // Ignore font readiness timeout
+      }
+      if (isDisposed) return;
       initScene();
       lastTimestamp = performance.now();
       animationFrameId = requestAnimationFrame(tick);
+    };
+
+    if (logoImg.complete && logoImg.naturalWidth > 0) {
+      bootWhenReady();
     } else {
-      logoImg.onload = () => {
-        initScene();
-        lastTimestamp = performance.now();
-        animationFrameId = requestAnimationFrame(tick);
-      };
+      logoImg.onload = bootWhenReady;
     }
 
     return () => {
