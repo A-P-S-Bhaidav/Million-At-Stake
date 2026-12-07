@@ -459,7 +459,7 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
       // Initialize Main 3D Particle States
       const particles: MainCoinParticle[] = new Array(mainCount);
       const coinBaseRadius =
-        metrics.tier === 'mobile' ? 0.076 : metrics.tier === 'tablet' ? 0.086 : 0.095;
+        metrics.tier === 'mobile' ? 0.082 : metrics.tier === 'tablet' ? 0.094 : 0.104;
 
       const initDummy = new THREE.Object3D();
 

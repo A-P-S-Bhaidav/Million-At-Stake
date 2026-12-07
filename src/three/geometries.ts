@@ -912,16 +912,16 @@ export function sample3DExtrudedMAS({
 
     const edgePts: { x: number; y: number }[] = [];
     const facePts: { x: number; y: number }[] = [];
-    const step = 4;
+    const step = 2;
 
     for (let y = step; y < H - step; y += step) {
       for (let x = step; x < W - step; x += step) {
         if (!inside(x, y)) continue;
         const isEdge =
-          !inside(x - step, y) ||
-          !inside(x + step, y) ||
-          !inside(x, y - step) ||
-          !inside(x, y + step);
+          !inside(x - 3, y) ||
+          !inside(x + 3, y) ||
+          !inside(x, y - 3) ||
+          !inside(x, y + 3);
         const wx = (x - W * 0.5) * worldPerPx;
         const wy = centerYWorld + (H * 0.5 - y) * worldPerPx;
         if (isEdge) {
@@ -935,14 +935,14 @@ export function sample3DExtrudedMAS({
     deterministicShuffle(edgePts, lIdx * 3 + 1);
     deterministicShuffle(facePts, lIdx * 3 + 2);
 
-    const quota = Math.max(120, Math.round(totalCount * weights[lIdx]));
-    // 26% crisp front-face contour rim (+Z), 36% uniform front-face interior (+Z), 28% 3D Z-extruded side walls, 10% back depth rim (-Z)
-    const frontEdgeQuota = Math.floor(quota * 0.26);
-    const frontFillQuota = Math.floor(quota * 0.36);
-    const wallQuota = Math.floor(quota * 0.28);
+    const quota = Math.max(240, Math.round(totalCount * weights[lIdx]));
+    // High-volume solid fill: 20% crisp front perimeter rim (+Z), 54% dense multi-depth interior core, 20% 3D extruded bevel walls, 6% back rim
+    const frontEdgeQuota = Math.floor(quota * 0.2);
+    const frontFillQuota = Math.floor(quota * 0.54);
+    const wallQuota = Math.floor(quota * 0.2);
     const backQuota = Math.max(0, quota - frontEdgeQuota - frontFillQuota - wallQuota);
 
-    // 1. Crisp front-face perimeter contour ring (+Z) so 'S', 'A', 'M' outlines are laser-sharp!
+    // 1. Crisp front-face perimeter contour ring (+Z)
     for (let i = 0; i < frontEdgeQuota && edgePts.length > 0; i++) {
       const idx = Math.floor(((i + 0.5) / frontEdgeQuota) * edgePts.length) % edgePts.length;
       const pt = edgePts[idx];
@@ -952,23 +952,28 @@ export function sample3DExtrudedMAS({
         z: extrudeDepth * 0.5,
         letterIndex: lIdx as 0 | 1 | 2,
         isSideWall: false,
-        tint: i % 8 === 0 ? 'lime' : 'white',
+        tint: i % 9 === 0 ? 'lime' : 'white',
         disintegrationOrder: 0,
       });
     }
 
-    // 2. Uniform full-height front-face interior fill (+Z)
+    // 2. Dense volumetric front & sub-surface interior fill (zero empty pockets inside strokes!)
     const facePool = facePts.length > 0 ? facePts : edgePts;
     for (let i = 0; i < frontFillQuota && facePool.length > 0; i++) {
       const idx = Math.floor(((i + 0.5) / frontFillQuota) * facePool.length) % facePool.length;
       const pt = facePool[idx];
+      // Pack both front plane (+0.5 * depth) and dense sub-layer (+0.18..+0.48 * depth) for rich 3D volume
+      const zVol =
+        i % 3 === 0
+          ? extrudeDepth * (0.16 + (i % 7) * 0.045)
+          : extrudeDepth * 0.5 + (Math.random() - 0.5) * 0.025;
       targets.push({
-        x: pt.x + (Math.random() - 0.5) * 0.02,
-        y: pt.y + (Math.random() - 0.5) * 0.02,
-        z: extrudeDepth * 0.5 + (Math.random() - 0.5) * 0.02,
+        x: pt.x + (Math.random() - 0.5) * 0.018,
+        y: pt.y + (Math.random() - 0.5) * 0.018,
+        z: zVol,
         letterIndex: lIdx as 0 | 1 | 2,
         isSideWall: false,
-        tint: i % 10 === 0 ? 'lime' : 'white',
+        tint: i % 11 === 0 ? 'lime' : i % 7 === 0 ? 'sand' : 'white',
         disintegrationOrder: 0,
       });
     }
@@ -977,7 +982,7 @@ export function sample3DExtrudedMAS({
     for (let i = 0; i < wallQuota && edgePts.length > 0; i++) {
       const idx = Math.floor(((i + 0.5) / wallQuota) * edgePts.length) % edgePts.length;
       const pt = edgePts[idx];
-      const zLayer = -extrudeDepth * 0.48 + ((i % 5) / 4) * extrudeDepth * 0.86;
+      const zLayer = -extrudeDepth * 0.48 + ((i % 6) / 5) * extrudeDepth * 0.88;
       targets.push({
         x: pt.x,
         y: pt.y,
