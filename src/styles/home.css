@@ -1,0 +1,784 @@
+/* ==========================================================================
+   Home Page Structural Styles
+   Palette: 60% Midnight Black, ~25-30% Pure White & Sand Beige,
+            ~5-10% Lime Green, ~5% Subtle Light Energy Gold
+   Distinct responsive structural grids for Desktop, Tablet, and Mobile
+   ========================================================================== */
+
+.mas-home-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background-color: var(--bg-midnight);
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* Subtle 5% Light Energy Gold + Midnight atmospheric backdrop */
+.mas-home-root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 0%, var(--accent-energy-gold-glow) 0%, transparent 52%),
+    radial-gradient(circle at 85% 90%, rgba(158, 255, 26, 0.045) 0%, transparent 45%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Executive Top Navigation Bar */
+.mas-top-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 32px;
+  background: linear-gradient(180deg, rgba(5, 6, 10, 0.88) 0%, rgba(5, 6, 10, 0.25) 75%, transparent 100%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(240, 212, 138, 0.12);
+}
+
+.mas-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: none;
+  color: var(--text-pure-white);
+  cursor: pointer;
+  text-align: left;
+}
+
+.mas-brand__logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 14px rgba(240, 212, 138, 0.18);
+}
+
+.mas-brand__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.mas-brand__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.98rem;
+  letter-spacing: 0.08em;
+  color: var(--text-pure-white);
+}
+
+.mas-brand__sub {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.16em;
+  color: var(--accent-sand-muted);
+  text-transform: uppercase;
+}
+
+.mas-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mas-nav-btn {
+  position: relative;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.74);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.mas-nav-btn:hover {
+  color: var(--text-pure-white);
+  border-color: var(--accent-energy-gold-line);
+  background: rgba(240, 212, 138, 0.06);
+}
+
+.mas-nav-btn.is-active {
+  color: var(--bg-midnight);
+  background: var(--text-pure-white);
+  border-color: var(--accent-lime);
+  box-shadow: 0 0 16px rgba(158, 255, 26, 0.25);
+  font-weight: 600;
+}
+
+.mas-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mas-motion-toggle {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-energy-gold-line);
+  background: rgba(10, 13, 20, 0.75);
+  color: var(--accent-sand-beige);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.mas-motion-toggle:hover {
+  border-color: var(--accent-lime);
+  color: var(--text-pure-white);
+}
+
+/* Right-side Vertical Road Milestone Rail (Desktop) */
+.mas-road-rail {
+  position: fixed;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 8px;
+  border-radius: 999px;
+  background: rgba(9, 12, 19, 0.68);
+  border: 1px solid rgba(240, 212, 138, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+.mas-rail-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(228, 213, 183, 0.45);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.mas-rail-dot:hover {
+  transform: scale(1.3);
+  border-color: var(--accent-energy-gold);
+}
+
+.mas-rail-dot.is-active {
+  background: var(--accent-lime);
+  border-color: var(--accent-lime);
+  box-shadow: 0 0 10px var(--accent-lime-glow);
+  transform: scale(1.28);
+}
+
+/* Section Interior Wrapper */
+.mas-hero-section-wrap {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.mas-section-inner {
+  width: 100%;
+  height: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 88px 64px 44px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+
+.mas-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mas-section-index {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mas-section-index__num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--accent-energy-gold);
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--accent-energy-gold-line);
+  background: rgba(240, 212, 138, 0.06);
+}
+
+.mas-section-index__rule {
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent-energy-gold), rgba(158, 255, 26, 0.45), transparent);
+}
+
+.mas-section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3.1vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-pure-white);
+  line-height: 1.12;
+}
+
+/* Clean Architectural Placeholder Cards (Zero Random Text) */
+.mas-placeholder-card {
+  position: relative;
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(228, 213, 183, 0.02) 100%),
+    var(--bg-midnight-card);
+  border: 1px solid rgba(228, 213, 183, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 212, 138, 0.12),
+    0 14px 36px rgba(0, 0, 0, 0.42);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.mas-placeholder-card:hover {
+  border-color: rgba(158, 255, 26, 0.36);
+}
+
+.mas-placeholder-card__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mas-placeholder-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-lime);
+  box-shadow: 0 0 8px var(--accent-lime-glow);
+  flex-shrink: 0;
+}
+
+.mas-placeholder-tag {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-sand-beige);
+}
+
+.mas-placeholder-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mas-bar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(228, 213, 183, 0.08) 65%,
+    rgba(240, 212, 138, 0.04) 100%
+  );
+}
+
+.mas-bar--lg {
+  width: 88%;
+}
+.mas-bar--md {
+  width: 66%;
+}
+.mas-bar--sm {
+  width: 44%;
+}
+
+/* ==========================================================================
+   DESKTOP STRUCTURING (>= 1024px)
+   ========================================================================== */
+
+/* 02. What is MAS — Asymmetric 7:5 Executive Split */
+.mas-what-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+  min-height: 360px;
+}
+
+.mas-what-grid__primary {
+  min-height: 340px;
+}
+
+.mas-what-grid__side {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 20px;
+}
+
+/* 03. MAS Timeline — Horizontal 4-Stage Connected Spine */
+.mas-timeline-structure {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding-top: 18px;
+}
+
+.mas-timeline-spine {
+  position: absolute;
+  top: 36px;
+  left: 4%;
+  right: 4%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--accent-energy-gold-line),
+    var(--accent-lime),
+    var(--accent-energy-gold-line)
+  );
+  z-index: 0;
+}
+
+.mas-timeline-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mas-timeline-marker {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--bg-midnight);
+  border: 1.5px solid var(--accent-energy-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-pure-white);
+  box-shadow: 0 0 14px rgba(240, 212, 138, 0.18);
+}
+
+.mas-timeline-card {
+  min-height: 210px;
+}
+
+/* 04. Register — Dual Panel Console */
+.mas-register-structure {
+  display: grid;
+  grid-template-columns: 0.9fr 1.35fr;
+  gap: 24px;
+  min-height: 340px;
+}
+
+.mas-register-form-placeholder {
+  border-radius: 18px;
+  padding: 24px;
+  background: rgba(14, 18, 27, 0.88);
+  border: 1px solid var(--accent-energy-gold-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.mas-register-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.mas-register-submit-slot {
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-lime);
+  background: var(--accent-lime-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-lime);
+}
+
+/* 05. Previous investors and startups — Dual Tier 4x2 Matrix */
+.mas-dual-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mas-showcase-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mas-showcase-group__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-energy-gold);
+}
+
+.mas-showcase-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+/* 06. Notable past funds — 3 Monumental Pillars */
+.mas-funds-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  min-height: 330px;
+}
+
+.mas-fund-pillar {
+  border-top: 2px solid var(--accent-energy-gold-line);
+}
+
+/* 07. Contact info — 3-Column Executive Cards + Footer Bar */
+.mas-contact-structure {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.mas-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  min-height: 220px;
+}
+
+.mas-contact-footer-bar {
+  height: 54px;
+  border-radius: 14px;
+  border: 1px solid rgba(240, 212, 138, 0.16);
+  background: rgba(10, 13, 20, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-sand-muted);
+}
+
+/* ==========================================================================
+   TABLET STRUCTURING (640px – 1023px) — Distinct Modular Bento & 2x2 Grids
+   ========================================================================== */
+@media (max-width: 1023px) and (min-width: 640px) {
+  .mas-top-nav {
+    padding: 12px 20px;
+  }
+
+  .mas-nav-links {
+    display: none;
+  }
+
+  .mas-section-inner {
+    padding: 78px 54px 72px 28px;
+    gap: 20px;
+  }
+
+  /* Tablet What is MAS: Stacked Banner + 2 Side-by-Side Bento Blocks */
+  .mas-what-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 16px;
+  }
+
+  .mas-what-grid__primary {
+    min-height: 170px;
+  }
+
+  .mas-what-grid__side {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  /* Tablet Timeline: 2x2 Alternating Grid without horizontal overflow */
+  .mas-timeline-structure {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding-top: 0;
+  }
+
+  .mas-timeline-spine {
+    display: none;
+  }
+
+  .mas-timeline-node {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .mas-timeline-card {
+    flex: 1;
+    min-height: 145px;
+  }
+
+  /* Tablet Register: Stacked Header Card + 2-Column Fields */
+  .mas-register-structure {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 16px;
+  }
+
+  /* Tablet Investors & Startups: 2x2 Compact Grids side-by-side */
+  .mas-dual-showcase {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .mas-showcase-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Tablet Past Funds: 1 Featured Wide Card + 2 Split Cards Below */
+  .mas-funds-grid {
+    grid-template-columns: 1fr 1fr;
+    min-height: auto;
+    gap: 16px;
+  }
+
+  .mas-fund-pillar--1 {
+    grid-column: 1 / -1;
+  }
+
+  /* Tablet Contact: 2 Top + 1 Wide Bottom */
+  .mas-contact-grid {
+    grid-template-columns: 1fr 1fr;
+    min-height: auto;
+    gap: 14px;
+  }
+
+  .mas-contact-grid > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Tablet & Mobile Bottom Floating Road Dock */
+.mas-mobile-dock {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .mas-mobile-dock {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 36;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(9, 12, 19, 0.88);
+    border: 1px solid rgba(240, 212, 138, 0.22);
+    backdrop-filter: blur(12px);
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mas-mobile-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mas-dock-pill {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .mas-dock-pill.is-active {
+    background: var(--text-pure-white);
+    color: var(--bg-midnight);
+    border-color: var(--accent-lime);
+    font-weight: 600;
+  }
+}
+
+/* ==========================================================================
+   MOBILE STRUCTURING (< 640px) — Dedicated Compact Vertical & Left-Spine Layouts
+   ========================================================================== */
+@media (max-width: 639px) {
+  .mas-top-nav {
+    padding: 10px 14px;
+  }
+
+  .mas-nav-links,
+  .mas-road-rail {
+    display: none;
+  }
+
+  .mas-brand__logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .mas-brand__name {
+    font-size: 0.86rem;
+  }
+
+  .mas-brand__sub {
+    font-size: 0.56rem;
+  }
+
+  .mas-section-inner {
+    padding: 64px 16px 70px 16px;
+    gap: 14px;
+    justify-content: center;
+  }
+
+  .mas-placeholder-card {
+    padding: 13px 15px;
+    border-radius: 12px;
+    gap: 10px;
+  }
+
+  .mas-placeholder-tag {
+    font-size: 0.65rem;
+  }
+
+  .mas-bar {
+    height: 6px;
+  }
+
+  /* Mobile What is MAS: Primary Hero Card + Compact 2-Up Bottom Strip */
+  .mas-what-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 10px;
+  }
+
+  .mas-what-grid__primary {
+    min-height: 135px;
+  }
+
+  .mas-what-grid__side {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    gap: 10px;
+  }
+
+  /* Mobile Timeline: Vertical Left-Rail Connected Spine */
+  .mas-timeline-structure {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-top: 0;
+    padding-left: 6px;
+  }
+
+  .mas-timeline-spine {
+    top: 14px;
+    bottom: 14px;
+    left: 21px;
+    right: auto;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, var(--accent-energy-gold), var(--accent-lime));
+  }
+
+  .mas-timeline-node {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mas-timeline-marker {
+    width: 30px;
+    height: 30px;
+    font-size: 0.66rem;
+    flex-shrink: 0;
+  }
+
+  .mas-timeline-card {
+    flex: 1;
+    min-height: auto;
+  }
+
+  /* Mobile Register: Compact Single Stack Console */
+  .mas-register-structure {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 10px;
+  }
+
+  .mas-register-form-placeholder {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .mas-register-fields-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .mas-register-submit-slot {
+    height: 40px;
+    font-size: 0.7rem;
+  }
+
+  /* Mobile Investors & Startups: 2x2 Mini-Tiles per Tier */
+  .mas-showcase-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Mobile Past Funds & Contact: Clean Vertical Stack */
+  .mas-funds-grid,
+  .mas-contact-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 10px;
+  }
+
+  .mas-contact-footer-bar {
+    height: 40px;
+    font-size: 0.65rem;
+  }
+}
