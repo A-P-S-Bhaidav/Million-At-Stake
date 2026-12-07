@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useViewportTier } from './hooks/useViewportTier.ts';
 import Mas3DScene, { type Mas3DSceneHandle } from './components/Mas3DScene.tsx';
 import GlassShatterTransition from './components/GlassShatterTransition.tsx';
@@ -13,6 +13,27 @@ interface ShatterPayload {
 
 export default function App() {
   const metrics = useViewportTier();
+
+  // Dynamically enforce Tab Title & bust browser favicon cache (even across HMR without hard refresh!)
+  useEffect(() => {
+    document.title = 'MAS — Million At Stake | Entrepreneurship Cell, IIT Kharagpur';
+
+    const existingIcons = document.querySelectorAll(
+      'link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]'
+    );
+    existingIcons.forEach((el) => el.parentNode?.removeChild(el));
+
+    const pngIcon = document.createElement('link');
+    pngIcon.rel = 'icon';
+    pngIcon.type = 'image/png';
+    pngIcon.href = `/mas-logo-favicon.png?v=${Date.now()}`;
+    document.head.appendChild(pngIcon);
+
+    const shortcutIcon = document.createElement('link');
+    shortcutIcon.rel = 'shortcut icon';
+    shortcutIcon.href = `/favicon.ico?v=${Date.now()}`;
+    document.head.appendChild(shortcutIcon);
+  }, []);
 
   // Phases: 'landing' -> 'shattering' -> 'home'
   const [phase, setPhase] = useState<'landing' | 'shattering' | 'home'>('landing');
