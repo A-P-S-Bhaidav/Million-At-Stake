@@ -1,0 +1,208 @@
+/* ==========================================================================
+   3D Page Road with Genie Scroll Stage
+   ========================================================================== */
+
+.mas-road-viewport {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  perspective: 1250px;
+  perspective-origin: 50% 34%;
+  background-color: var(--bg-midnight);
+}
+
+@media (max-width: 639px) {
+  .mas-road-viewport {
+    perspective: 950px;
+    perspective-origin: 50% 36%;
+  }
+}
+
+/* Distant horizon glow visible when page drops flat into a 3D road */
+.mas-road-horizon {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 75% 28% at 50% 24%, rgba(158, 255, 26, 0.14) 0%, rgba(240, 212, 138, 0.08) 42%, transparent 78%),
+    linear-gradient(180deg, #030407 0%, #05060a 35%, #070a11 100%);
+  transition: opacity 0.2s linear;
+}
+
+/* Horizon grid lines in deep 3D space */
+.mas-road-horizon::after {
+  content: '';
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: 24%;
+  bottom: 0;
+  background-image:
+    linear-gradient(90deg, rgba(240, 212, 138, 0.06) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(158, 255, 26, 0.05) 1px, transparent 1px);
+  background-size: 90px 90px;
+  transform: perspective(650px) rotateX(68deg);
+  transform-origin: 50% 0%;
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 28%, rgba(0, 0, 0, 0.2) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 28%, rgba(0, 0, 0, 0.2) 100%);
+}
+
+/* 3D Camera / Highway World Rig */
+.mas-road-world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 50% 82%;
+  z-index: 5;
+  will-change: transform;
+}
+
+/* Individual Page Slab laid consecutively along the 3D highway (-Y = forward into horizon) */
+.mas-road-slab {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  background-color: var(--bg-midnight);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+/* Road shoulder rails & center dashes rendered on slabs while tilted into the 3D road */
+.mas-road-slab--tilted {
+  border-radius: 22px;
+  border: 1.5px solid rgba(240, 212, 138, 0.34);
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.85),
+    0 0 38px rgba(158, 255, 26, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Left and right glowing highway lane shoulder markers along each slab */
+.mas-road-slab__lane-left,
+.mas-road-slab__lane-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 25;
+  background: linear-gradient(
+    180deg,
+    rgba(240, 212, 138, 0.15) 0%,
+    var(--accent-lime) 50%,
+    rgba(240, 212, 138, 0.15) 100%
+  );
+  box-shadow: 0 0 16px rgba(158, 255, 26, 0.45);
+  transition: opacity 0.18s ease;
+}
+
+.mas-road-slab__lane-left {
+  left: 0;
+}
+
+.mas-road-slab__lane-right {
+  right: 0;
+}
+
+.mas-road-slab--tilted .mas-road-slab__lane-left,
+.mas-road-slab--tilted .mas-road-slab__lane-right {
+  opacity: 0.9;
+}
+
+/* Road asphalt connector strip between consecutive page slabs */
+.mas-road-slab__connector {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: -110px;
+  height: 110px;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(158, 255, 26, 0.65) 0px,
+      rgba(158, 255, 26, 0.65) 22px,
+      transparent 22px,
+      transparent 44px
+    )
+    50% 0 / 4px 100% no-repeat,
+    linear-gradient(
+      90deg,
+      rgba(240, 212, 138, 0.25) 0px,
+      transparent 3px,
+      transparent calc(100% - 3px),
+      rgba(240, 212, 138, 0.25) 100%
+    ),
+    rgba(8, 11, 18, 0.86);
+}
+
+.mas-road-slab--tilted .mas-road-slab__connector {
+  opacity: 1;
+}
+
+/* Road Milestone Badge floating at slab threshold during 3D road travel */
+.mas-road-slab__badge {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  z-index: 26;
+  pointer-events: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(5, 6, 10, 0.88);
+  border: 1px solid var(--accent-lime);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--accent-lime);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.mas-road-slab--tilted .mas-road-slab__badge {
+  opacity: 1;
+}
+
+/* HUD Road Travel Indicator Pill */
+.mas-road-hud-status {
+  position: fixed;
+  left: 28px;
+  bottom: 22px;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(9, 12, 19, 0.78);
+  border: 1px solid rgba(240, 212, 138, 0.18);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--accent-sand-beige);
+  pointer-events: none;
+}
+
+.mas-road-hud-status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-lime);
+  box-shadow: 0 0 8px var(--accent-lime);
+}
+
+@media (max-width: 1023px) {
+  .mas-road-hud-status {
+    display: none;
+  }
+}
