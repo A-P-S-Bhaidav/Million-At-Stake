@@ -1,26 +1,31 @@
-# Million At Stake (MAS) — E-Cell IIT Kharagpur
+# Million At Stake — The Shark Tank of Kharagpur
 
-Structural foundation and interactive animation architecture for **Million At Stake (MAS)**, Entrepreneurship Cell, IIT Kharagpur.
+Official 3D WebGL interactive web platform for **Million At Stake (MAS)**, **Entrepreneurship Cell, IIT Kharagpur**.
 
-## Color System
-- **Main (60%)**: Midnight Black (`#05060A`, `#0A0D14`)
-- **Secondary (30%)**: Pure White (`#FFFFFF`) with touches of Sand Beige (`#E4D5B7`)
-- **Accent (10%)**: Lime Green (`#9EFF1A`)
-- **Home Page Executive Hint (~5%)**: Subtle Light Energy Gold (`#F0D48A`)
+## Tech Stack
+- **TypeScript + React 19 + Vite 6**
+- **Three.js (WebGL PBR & Custom GLSL Shaders)** — GPU `InstancedMesh` 3D E-Cell beveled medallions, anatomical 3D Great White Shark rig, 3D money bundles, and real-time 3D planar mirror glass-water reflections
+- **Tailwind CSS v4** — Edge-to-edge minimal-padding responsive layout architecture
+- **Framer Motion + GSAP** — Liquid Navbar indicator physics, 3D magnetic-tilt Gallery vaults, and zero-lag 120fps ref-driven Page Road Genie scrolling
+- **Lucide React** — Crisp UI iconography
 
-## Architecture Overview
-1. **Multi-Stage Landing Experience (`src/components/MasDynamicScene.jsx`)**
-   - Trimmed circular E-Cell logo (`public/ecell-logo-circle.png`) subtle slide-in.
-   - Escalating 1.5s vibration & energy buildup before shattering under gravity into thousands of tiny circular E-Cell logos pouring into a shallow-water wave heightfield (`src/engine/waterAndLighting.js`).
-   - Particle shark composed of E-Cell logos leaping out of the water and smoothly dispersing mid-jump to sequentially form **`M` → `A` → `S`** above the water surface, with interactive cursor/touch scatter & spring reassembly.
-   - Center typewriter reveal for **`"Million At Stake"`**, followed by stabilized alternating sharks leaping over `MAS` every 2 seconds.
-2. **Glass Shatter Transition (`src/components/GlassShatterTransition.jsx`)**
-   - Once stabilized, clicking/tapping fractures the live landing screen into a radial spiderweb glass shard mesh that tumbles downward under gravity to reveal the Home Page underneath.
-3. **Home Page & 3D Page Road with Genie Scroll (`src/components/PageRoadHomePage.jsx` & `src/components/HomeSections.jsx`)**
-   - Navigating forward or backward across any section drop-tilts the page flat into a 3D highway with a Genie pinch transition, gliding across intermediate sections (`1st → 3rd`, `5th → 3rd`, wheel, touch swipe, or keyboard) before rising upright.
-   - Device-tailored layouts for **Desktop**, **Tablet**, and **Mobile** across all 7 sections (`Hero`, `What is MAS`, `MAS Timeline`, `Register`, `Previous investors and startups`, `Notable past funds`, `Contact info`).
+## Key Features
+1. **3D WebGL Landing Choreography (`src/components/Mas3DScene.tsx`)**
+   - Dual-edge 3D particle integration (half left edge, half right edge) into a 3D beveled circular E-Cell medallion.
+   - Smooth Thanos-snap disintegration wave into an invisible obsidian-glass 3D water surface with real-time planar mirror reflections (`src/three/GlassWaterReflector.ts`).
+   - Anatomical 3D Great White Shark (glowing eyes, articulated open mouth, sharp conical white teeth, side pectoral fins, dorsal & caudal fins) continuously disintegrating from start to end of its leap into a monumental 3D-extruded **`M A S`**.
+   - Center showcase featuring the big **Million At Stake** logo (Landing only), `"Entrepreneurship Cell, IIT Kharagpur presents"`, `"Million At Stake"` with an animated SVG highlighter & pen flourish on `"Million"`, and `"The Shark Tank of Kharagpur"`.
+   - Stabilized 3D sharks leaping over `MAS` while opposite-side thrown 3D logo-particle money bundles are intercepted and eaten at randomized mid-air positions.
+2. **Radial Spiderweb Glass Shatter (`src/components/GlassShatterTransition.tsx`)**
+   - Fractures the composite 3D WebGL + typography landing frame into tumbling 3D glass shards to reveal the Home Page.
+3. **Home Page & Ambient Underwater Predator (`src/components/PageRoadHomePage.tsx`)**
+   - **Navbar (`src/components/Navbar.tsx`)**: Features the MAS logo, liquid active pill, cursor spotlight, `Gallery` after `Register` (`Hero` & `Past Funds` removed), and a staggered frosted-glass mobile drawer.
+   - **Predator Current Shark Timeline (`src/components/SharkTimelineSection.tsx`)**: Live swimming Great White Shark patrolling and darting between sonar milestone nodes.
+   - **Static & Kinetic Gallery (`src/components/GallerySection.tsx`)**: 3D magnetic-tilt architectural vaults paired with counter-flowing 3D kinetic streams.
+   - **Underwater Ambient 3D Shark (`src/components/UnderwaterAmbientShark.tsx`)**: Roams random curved spline paths from edge to edge behind the Home Page with underwater caustic blur.
+   - **120fps Natural-Direction Page Road Genie Scroll**: Direct GPU compositor ref transforms with zero React re-render lag.
 
-## Development
+## Local Development
 ```bash
 npm install
 npm run dev

@@ -61,12 +61,12 @@ export function computeViewportMetrics(width: number, height: number): ViewportM
       particleCount: 1250,
       sharkParticleCount: 680,
       moneyParticleCount: 180,
-      waterYWorld: -3.55,
-      masYWorld: -2.05,
-      masScaleWorld: Math.min(worldW * 0.86, 6.2),
+      waterYWorld: -4.05,
+      masYWorld: -2.45,
+      masScaleWorld: Math.min(worldW * 0.88, 6.2),
       masDepthWorld: 0.52,
       medallionRadiusWorld: Math.min(worldW * 0.28, 1.65),
-      sharkScaleWorld: Math.min(worldW * 0.56, 3.4),
+      sharkScaleWorld: Math.min(worldW * 0.54, 3.3),
     };
   }
 
@@ -82,12 +82,12 @@ export function computeViewportMetrics(width: number, height: number): ViewportM
       particleCount: 1750,
       sharkParticleCount: 860,
       moneyParticleCount: 220,
-      waterYWorld: -3.5,
-      masYWorld: -1.9,
-      masScaleWorld: Math.min(worldW * 0.76, 9.6),
+      waterYWorld: -4.0,
+      masYWorld: -2.42,
+      masScaleWorld: Math.min(worldW * 0.78, 9.8),
       masDepthWorld: 0.68,
       medallionRadiusWorld: 2.05,
-      sharkScaleWorld: Math.min(worldW * 0.38, 4.4),
+      sharkScaleWorld: Math.min(worldW * 0.36, 4.3),
     };
   }
 
@@ -103,12 +103,12 @@ export function computeViewportMetrics(width: number, height: number): ViewportM
       particleCount: 2200,
       sharkParticleCount: 1020,
       moneyParticleCount: 260,
-      waterYWorld: -3.45,
-      masYWorld: -1.82,
-      masScaleWorld: Math.min(worldW * 0.72, 12.6),
-      masDepthWorld: 0.82,
-      medallionRadiusWorld: 2.25,
-      sharkScaleWorld: 5.1,
+      waterYWorld: -4.05,
+      masYWorld: -2.52,
+      masScaleWorld: Math.min(worldW * 0.58, 10.6),
+      masDepthWorld: 0.78,
+      medallionRadiusWorld: 2.2,
+      sharkScaleWorld: 4.7,
     };
   }
 
@@ -123,12 +123,12 @@ export function computeViewportMetrics(width: number, height: number): ViewportM
     particleCount: 2550,
     sharkParticleCount: 1150,
     moneyParticleCount: 290,
-    waterYWorld: -3.45,
-    masYWorld: -1.78,
-    masScaleWorld: Math.min(worldW * 0.7, 14.4),
-    masDepthWorld: 0.92,
-    medallionRadiusWorld: 2.4,
-    sharkScaleWorld: 5.5,
+    waterYWorld: -4.05,
+    masYWorld: -2.52,
+    masScaleWorld: Math.min(worldW * 0.56, 11.4),
+    masDepthWorld: 0.88,
+    medallionRadiusWorld: 2.35,
+    sharkScaleWorld: 5.0,
   };
 }
 

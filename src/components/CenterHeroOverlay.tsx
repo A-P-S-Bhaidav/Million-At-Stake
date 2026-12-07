@@ -27,8 +27,7 @@ export default function CenterHeroOverlay({
         <div
           className="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-center px-4 text-center"
           style={{
-            // Slight upward balance so exact middle screen text sits cleanly above the big 3D MAS monument
-            paddingBottom: showBigMasLogo ? '10vh' : '12vh',
+            paddingBottom: showBigMasLogo ? '29vh' : '24vh',
           }}
         >
           <motion.div

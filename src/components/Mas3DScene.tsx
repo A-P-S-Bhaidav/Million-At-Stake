@@ -107,6 +107,7 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
   const [isStabilized, setIsStabilized] = useState(
     mode === 'hero' || metrics.reducedMotion
   );
+  const hasCompletedIntroRef = useRef(mode === 'hero' || metrics.reducedMotion);
 
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -433,7 +434,8 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
       moneyInstanced.visible = false;
       scene.add(moneyInstanced);
 
-      const startImmediatelyStable = mode === 'hero' || metrics.reducedMotion;
+      const startImmediatelyStable =
+        mode === 'hero' || metrics.reducedMotion || hasCompletedIntroRef.current;
       let stage: Stage = startImmediatelyStable ? 'STABLE' : 'INTEGRATE_LOGO';
       let stageTime = 0;
       let globalTime = 0;
@@ -916,6 +918,7 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
             }
             if (!stableNotified) {
               stableNotified = true;
+              hasCompletedIntroRef.current = true;
               setIsStabilized(true);
               onStabilizedRef.current?.();
             }
