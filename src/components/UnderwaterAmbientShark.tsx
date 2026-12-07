@@ -29,6 +29,8 @@ export default function UnderwaterAmbientShark({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
+  const visibleOpacityRef = useRef(visibleOpacity);
+  visibleOpacityRef.current = visibleOpacity;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -39,13 +41,14 @@ export default function UnderwaterAmbientShark({
 
     const W = metrics.width;
     const H = metrics.height;
-    // Render at 0.65x resolution intentionally — super lightweight GPU footprint AND natural soft underwater diffusion!
+    // Render at 0.30x resolution and upscale via hardware bilinear filtering:
+    // gives authentic soft underwater optical blur at 0.0ms compositor cost (ZERO CSS filter: blur needed!)
     const renderer = new THREE.WebGLRenderer({
       antialias: false,
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(0.75);
+    renderer.setPixelRatio(0.3);
     renderer.setSize(W, H);
     renderer.setClearColor(0x000000, 0);
 
@@ -60,7 +63,6 @@ export default function UnderwaterAmbientShark({
     const worldH = 2 * Math.tan(THREE.MathUtils.degToRad(fov * 0.5)) * 15;
     const worldW = worldH * (W / H);
 
-    // Soft underwater bioluminescent lighting
     scene.add(new THREE.AmbientLight(0x8fa8b8, 1.1));
     const causticLight = new THREE.DirectionalLight(0x9eff1a, 1.65);
     causticLight.position.set(4, 10, 8);
@@ -70,7 +72,6 @@ export default function UnderwaterAmbientShark({
     warmDeepLight.position.set(-7, -5, 6);
     scene.add(warmDeepLight);
 
-    // Subtle full-screen GLSL Underwater Caustic & Refraction Shimmer Plane
     const causticGeo = new THREE.PlaneGeometry(worldW * 1.4, worldH * 1.4);
     const causticMat = new THREE.ShaderMaterial({
       transparent: true,
@@ -89,25 +90,17 @@ export default function UnderwaterAmbientShark({
         uniform float uTime;
         varying vec2 vUv;
 
-        // Smooth layered caustic interference pattern
         float causticPattern(vec2 uv, float t) {
           vec2 p = uv * 5.5;
           float a = sin(p.x * 1.3 + t * 0.55 + cos(p.y * 1.7 - t * 0.42));
           float b = cos(p.y * 1.5 - t * 0.48 + sin(p.x * 1.9 + t * 0.36));
-          float c = sin((p.x + p.y) * 1.2 + t * 0.31);
-          float net = abs(a + b + c * 0.5);
-          return pow(max(0.0, 1.0 - net * 0.52), 3.2);
+          float net = abs(a + b);
+          return pow(max(0.0, 1.0 - net * 0.55), 3.0);
         }
 
         void main() {
-          float c1 = causticPattern(vUv, uTime);
-          float c2 = causticPattern(vUv * 1.28 + 0.17, -uTime * 0.82);
-          float caustics = (c1 + c2 * 0.7) * 0.5;
-
-          vec3 limeTint = vec3(0.62, 1.0, 0.12);
-          vec3 sandTint = vec3(0.89, 0.84, 0.72);
-          vec3 col = mix(sandTint, limeTint, 0.52) * caustics;
-
+          float caustics = causticPattern(vUv, uTime);
+          vec3 col = mix(vec3(0.89, 0.84, 0.72), vec3(0.62, 1.0, 0.12), 0.52) * caustics;
           float vig = smoothstep(0.82, 0.15, length(vUv - 0.5));
           gl_FragColor = vec4(col, caustics * 0.095 * vig);
         }
@@ -117,7 +110,6 @@ export default function UnderwaterAmbientShark({
     causticPlane.position.z = -5.5;
     scene.add(causticPlane);
 
-    // Track user pointer in world space so random curved paths subtly bend near the user
     const userFocus = new THREE.Vector2(0, 0);
     const onPointerMove = (e: PointerEvent) => {
       const nx = (e.clientX / Math.max(1, W) - 0.5) * worldW * 0.65;
@@ -126,14 +118,13 @@ export default function UnderwaterAmbientShark({
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
-    // Build 3D Anatomical Shark + Sparse Glowing 3D E-Cell Coin Coat
     const sharkGroup = new THREE.Group();
     scene.add(sharkGroup);
 
     const sharkHull = create3DSharkHullRig();
     sharkGroup.add(sharkHull.root);
 
-    const sharkPts = sample3DAnatomicalShark(metrics.tier === 'mobile' ? 320 : 480);
+    const sharkPts = sample3DAnatomicalShark(metrics.tier === 'mobile' ? 220 : 320);
     let coinInstanced: THREE.InstancedMesh | null = null;
     let disposeCoins: (() => void) | null = null;
 
@@ -143,8 +134,8 @@ export default function UnderwaterAmbientShark({
         tex.dispose();
         return;
       }
-      const { coinGeo, coinMaterials } = create3DECellCoinAssets(tex);
-      coinInstanced = new THREE.InstancedMesh(coinGeo, coinMaterials, sharkPts.length);
+      const { coinGeo, coinMaterial, atlasTex, heroMaterials } = create3DECellCoinAssets(tex);
+      coinInstanced = new THREE.InstancedMesh(coinGeo, coinMaterial, sharkPts.length);
       coinInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       const cWhite = new THREE.Color('#ffffff');
       const cLime = new THREE.Color('#9eff1a');
@@ -165,32 +156,30 @@ export default function UnderwaterAmbientShark({
 
       disposeCoins = () => {
         tex.dispose();
+        atlasTex.dispose();
         coinGeo.dispose();
-        coinMaterials.forEach((m) => m.dispose());
+        coinMaterial.dispose();
+        heroMaterials.forEach((m) => m.dispose());
       };
     });
 
-    // Random Edge-to-Edge Curved Catmull-Rom Spline Generator
     const pickEdgePoint = (edge: number): THREE.Vector3 => {
       const padX = worldW * 0.66;
       const padY = worldH * 0.66;
       switch (edge) {
-        case 0: // Left edge
+        case 0:
           return new THREE.Vector3(-padX, (Math.random() - 0.5) * worldH * 0.85, -1.5);
-        case 1: // Right edge
+        case 1:
           return new THREE.Vector3(padX, (Math.random() - 0.5) * worldH * 0.85, -1.5);
-        case 2: // Top edge
+        case 2:
           return new THREE.Vector3((Math.random() - 0.5) * worldW * 0.85, padY, -2.0);
-        default: // Bottom edge
+        default:
           return new THREE.Vector3((Math.random() - 0.5) * worldW * 0.85, -padY, -2.0);
       }
     };
 
     let lastExitEdge = 0;
-    const generateRandomCurvedPath = (): {
-      curve: THREE.CatmullRomCurve3;
-      duration: number;
-    } => {
+    const generateRandomCurvedPath = () => {
       const startEdge = (lastExitEdge + 1 + Math.floor(Math.random() * 3)) % 4;
       const endEdge = (startEdge + 1 + Math.floor(Math.random() * 3)) % 4;
       lastExitEdge = endEdge;
@@ -198,7 +187,6 @@ export default function UnderwaterAmbientShark({
       const p0 = pickEdgePoint(startEdge);
       const p4 = pickEdgePoint(endEdge);
 
-      // 3 interior curved waypoints creating smooth random S-curves across the screen while subtly visiting userFocus!
       const p1 = new THREE.Vector3(
         THREE.MathUtils.lerp(p0.x, p4.x, 0.25) + (Math.random() - 0.5) * worldW * 0.48,
         THREE.MathUtils.lerp(p0.y, p4.y, 0.25) + (Math.random() - 0.5) * worldH * 0.48,
@@ -225,14 +213,15 @@ export default function UnderwaterAmbientShark({
     };
 
     let activePath = generateRandomCurvedPath();
-    let pathProgress = 0.08; // Start emerging right inside edge!
+    let pathProgress = 0.08;
     let globalTime = 0;
     let lastNow = performance.now();
 
     const sharkWorldScale = metrics.tier === 'mobile' ? 2.9 : 4.3;
     const dummy = new THREE.Object3D();
-    const forwardAxis = new THREE.Vector3(1, 0, 0);
     const upVec = new THREE.Vector3(0, 1, 0);
+    const zAxis = new THREE.Vector3();
+    const orthoUp = new THREE.Vector3();
     const rotMat = new THREE.Matrix4();
     const targetQuat = new THREE.Quaternion();
 
@@ -242,7 +231,10 @@ export default function UnderwaterAmbientShark({
 
       const rawDt = (now - lastNow) / 1000;
       lastNow = now;
-      if (pausedRef.current || metrics.reducedMotion) return;
+      // Zero GPU work when on Hero (visibleOpacity === 0) or paused!
+      if (pausedRef.current || metrics.reducedMotion || visibleOpacityRef.current < 0.02) {
+        return;
+      }
 
       const dt = Math.min(0.04, Math.max(0.001, rawDt));
       globalTime += dt;
@@ -257,13 +249,11 @@ export default function UnderwaterAmbientShark({
       const pos = activePath.curve.getPointAt(Math.min(1, pathProgress));
       const tangent = activePath.curve.getTangentAt(Math.min(0.998, pathProgress)).normalize();
 
-      // Orient 3D shark (+X snout) smoothly along 3D tangent while keeping dorsal fin (+Y) upright!
-      const zAxis = new THREE.Vector3().crossVectors(tangent, upVec);
+      zAxis.crossVectors(tangent, upVec);
       if (zAxis.lengthSq() < 0.0001) zAxis.set(0, 0, 1);
       zAxis.normalize();
-      const orthoUp = new THREE.Vector3().crossVectors(zAxis, tangent).normalize();
+      orthoUp.crossVectors(zAxis, tangent).normalize();
 
-      // rotMat columns: X = tangent (snout forward), Y = orthoUp (dorsal up), Z = zAxis (pectoral side)
       rotMat.makeBasis(tangent, orthoUp, zAxis);
       targetQuat.setFromRotationMatrix(rotMat);
 
@@ -275,7 +265,7 @@ export default function UnderwaterAmbientShark({
       sharkHull.jawPivot.rotation.z = -(0.2 + Math.sin(globalTime * 2.2) * 0.08);
 
       if (coinInstanced) {
-        const coinR = metrics.tier === 'mobile' ? 0.058 : 0.072;
+        const coinR = metrics.tier === 'mobile' ? 0.068 : 0.082;
         for (let i = 0; i < sharkPts.length; i++) {
           const sp = sharkPts[i];
           const art = evaluateArticulatedSharkPoint(
@@ -294,7 +284,6 @@ export default function UnderwaterAmbientShark({
         coinInstanced.instanceMatrix.needsUpdate = true;
       }
 
-      void forwardAxis;
       renderer.render(scene, camera);
     };
 
@@ -314,21 +303,13 @@ export default function UnderwaterAmbientShark({
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-[2] overflow-hidden transition-opacity duration-700"
+      className="pointer-events-none fixed inset-0 z-[2] overflow-hidden transition-opacity duration-500"
       style={{
         opacity: visibleOpacity,
       }}
       aria-hidden="true"
     >
-      {/* Underwater blur & subtle liquid refraction filter so the 3D shark looks genuinely seen through deep water */}
-      <div
-        ref={mountRef}
-        className="h-full w-full"
-        style={{
-          filter: 'blur(4.2px) saturate(1.15)',
-          transform: 'scale(1.03)',
-        }}
-      />
+      <div ref={mountRef} className="h-full w-full" />
     </div>
   );
 }

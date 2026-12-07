@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const MAX_RIPPLES = 14;
+const MAX_RIPPLES = 8;
 
 /**
  * Invisible obsidian-glass 3D water plane with real-time 3D planar mirror reflections,
@@ -26,8 +26,8 @@ export class GlassWaterReflector {
     this.reflectorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -waterY);
     this.clipPlane = new THREE.Vector4();
 
-    const rtW = Math.max(256, Math.floor(pixelWidth * 0.65));
-    const rtH = Math.max(256, Math.floor(pixelHeight * 0.65));
+    const rtW = Math.max(256, Math.floor(pixelWidth * 0.42));
+    const rtH = Math.max(256, Math.floor(pixelHeight * 0.42));
     this.renderTarget = new THREE.WebGLRenderTarget(rtW, rtH, {
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
@@ -77,7 +77,6 @@ export class GlassWaterReflector {
         varying vec3 vWorldPos;
 
         void main() {
-          // Compute smooth 3D glassy micro-swell + 3D concentric impact ripples in world (x, z)
           vec2 xz = vWorldPos.xz;
 
           float waveDx =
@@ -92,9 +91,8 @@ export class GlassWaterReflector {
           for (int i = 0; i < ${MAX_RIPPLES}; i++) {
             vec4 rp = uRipples[i];
             float age = uTime - rp.z;
-            if (age > 0.0 && age < 3.4 && rp.w > 0.001) {
+            if (age > 0.0 && age < 3.2 && rp.w > 0.001) {
               vec2 delta = xz - rp.xy;
-              // True 3D radial distance on the horizontal water plane
               float dist = length(delta) + 0.0001;
               float radius = age * 4.4;
               float ringDiff = dist - radius;
@@ -110,30 +108,23 @@ export class GlassWaterReflector {
           vec3 N = normalize(vec3(-waveDx * 3.2, 1.0, -waveDz * 3.2));
           vec3 V = normalize(uCameraPos - vWorldPos);
 
-          // Schlick Fresnel reflection coefficient for black obsidian glass water
           float cosTheta = clamp(dot(N, V), 0.0, 1.0);
           float fresnel = 0.24 + 0.76 * pow(1.0 - cosTheta, 3.6);
 
-          // Projective mirror UV lookup with 3D surface normal refraction & subtle vertical wet-glass streak blur
           vec2 baseUv = vUvProj.xy / max(0.0001, vUvProj.w);
           vec2 distort = vec2(waveDx * 0.55, waveDz * 0.85);
 
           vec4 refl0 = texture2D(uReflectionMap, clamp(baseUv + distort, 0.002, 0.998));
-          vec4 refl1 = texture2D(uReflectionMap, clamp(baseUv + distort + vec2(0.0, 0.0055), 0.002, 0.998));
-          vec4 refl2 = texture2D(uReflectionMap, clamp(baseUv + distort - vec2(0.0, 0.0055), 0.002, 0.998));
-          vec4 refl3 = texture2D(uReflectionMap, clamp(baseUv + distort + vec2(0.0, 0.012), 0.002, 0.998));
+          vec4 refl1 = texture2D(uReflectionMap, clamp(baseUv + distort + vec2(0.0, 0.0065), 0.002, 0.998));
 
-          vec3 reflColor = (refl0.rgb * 0.4 + refl1.rgb * 0.24 + refl2.rgb * 0.22 + refl3.rgb * 0.14);
+          vec3 reflColor = refl0.rgb * 0.65 + refl1.rgb * 0.35;
 
-          // Attenuate reflection smoothly with Z distance & foreground depth so water stays 100% invisible where empty
           float zFade = smoothstep(-13.5, -1.5, vWorldPos.z) * (1.0 - smoothstep(4.5, 11.5, vWorldPos.z));
           float xFade = 1.0 - smoothstep(14.0, 25.0, abs(vWorldPos.x));
 
-          // Extract luminance of reflected objects above Midnight Black (#05060a ~ 0.025) so background blends 100% invisibly!
           float reflLum = max(reflColor.r, max(reflColor.g, reflColor.b));
           float objectPresence = smoothstep(0.032, 0.16, reflLum);
 
-          // Specular caustic glints ONLY along active 3D impact ripples (Pure White + subtle Lime & Sand Beige)
           vec3 rippleGlint =
             mix(vec3(0.89, 0.83, 0.72), vec3(0.62, 1.0, 0.12), 0.45) *
             pow(clamp(rippleHighlight, 0.0, 1.2), 1.35) * 0.52;
@@ -162,8 +153,8 @@ export class GlassWaterReflector {
   }
 
   public setSize(pixelWidth: number, pixelHeight: number) {
-    const rtW = Math.max(256, Math.floor(pixelWidth * 0.65));
-    const rtH = Math.max(256, Math.floor(pixelHeight * 0.65));
+    const rtW = Math.max(256, Math.floor(pixelWidth * 0.42));
+    const rtH = Math.max(256, Math.floor(pixelHeight * 0.42));
     this.renderTarget.setSize(rtW, rtH);
   }
 

@@ -99,6 +99,7 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
 ) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const forceRenderRef = useRef<(() => void) | null>(null);
   const masLogoImgRef = useRef<HTMLImageElement | null>(null);
 
   const [showCenterTitle, setShowCenterTitle] = useState(
@@ -127,6 +128,8 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
 
   useImperativeHandle(ref, () => ({
     captureCompositeSnapshot: () => {
+      // Force an immediate render into the backbuffer right before drawImage so we don't need preserveDrawingBuffer: true!
+      forceRenderRef.current?.();
       const glCanvas = rendererRef.current?.domElement;
       if (!glCanvas) return null;
 
@@ -145,9 +148,9 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
       ctx.scale(dpr, dpr);
 
       const cx = metrics.width * 0.5;
-      const cy = metrics.height * 0.5 - metrics.height * 0.05;
+      const cy = metrics.height * 0.5 - metrics.height * 0.12;
 
-      let cursorY = cy - (metrics.width < 640 ? 68 : 96);
+      let cursorY = cy - (metrics.width < 640 ? 58 : 84);
 
       if (mode === 'landing' && masLogoImgRef.current) {
         const logoH = metrics.width < 640 ? 64 : metrics.width < 1024 ? 96 : 122;
@@ -223,13 +226,13 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
 
     const W = metrics.width;
     const H = metrics.height;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: dpr <= 1.25,
       alpha: false,
       powerPreference: 'high-performance',
-      preserveDrawingBuffer: mode === 'landing',
+      preserveDrawingBuffer: false,
     });
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H);
@@ -379,7 +382,17 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
         return;
       }
 
-      const { coinGeo, coinMaterials, heroGroup } = create3DECellCoinAssets(logoTex);
+      const {
+        coinGeo,
+        coinMaterial,
+        atlasTex,
+        heroGroup,
+        heroMaterials,
+      } = create3DECellCoinAssets(logoTex);
+
+      forceRenderRef.current = () => {
+        renderer.render(scene, camera);
+      };
 
       // Large 3D Hero Medallion (visible once dual-edge particles integrate, dissolves smoothly during Thanos snap)
       const medR = metrics.medallionRadiusWorld;
@@ -401,33 +414,33 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
       const recurringSharkPts = sample3DAnatomicalShark(metrics.sharkParticleCount);
       const moneyBundlePts = sample3DMoneyBundle(metrics.moneyParticleCount);
 
-      // InstancedMesh 1: Main 3D E-Cell Coins (Dual-Edge Entry -> Thanos Snap -> Shark Continuous Disintegration -> Giant 3D MAS)
+      // InstancedMesh 1: Main 3D E-Cell Coins (1 single GPU draw call!)
       const masGroup = new THREE.Group();
       scene.add(masGroup);
 
-      const mainInstanced = new THREE.InstancedMesh(coinGeo, coinMaterials, mainCount);
+      const mainInstanced = new THREE.InstancedMesh(coinGeo, coinMaterial, mainCount);
       mainInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       masGroup.add(mainInstanced);
 
-      // InstancedMesh 2: Recurring Jumping 3D Shark Particle Coat
+      // InstancedMesh 2: Recurring Jumping 3D Shark Particle Coat (1 single GPU draw call!)
       const sharkInstanced = new THREE.InstancedMesh(
         coinGeo,
-        coinMaterials,
+        coinMaterial,
         recurringSharkPts.length
       );
       sharkInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       sharkInstanced.visible = false;
       scene.add(sharkInstanced);
 
-      // Sculpted 3D Anatomical Shark Inner Hull (Glowing eyes, open jaws, sharp conical 3D white teeth, 3D side pectoral fins!)
+      // Sculpted 3D Anatomical Shark Inner Hull
       const sharkHull = create3DSharkHullRig();
       sharkHull.root.visible = false;
       scene.add(sharkHull.root);
 
-      // InstancedMesh 3: Thrown 3D Bundle of Money + Bite Cash-Burst Coins
+      // InstancedMesh 3: Thrown 3D Bundle of Money + Bite Cash-Burst Coins (1 single GPU draw call!)
       const moneyInstanced = new THREE.InstancedMesh(
         coinGeo,
-        coinMaterials,
+        coinMaterial,
         moneyBundlePts.length
       );
       moneyInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -441,11 +454,12 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
       let globalTime = 0;
       let titleShownNotified = startImmediatelyStable;
       let stableNotified = startImmediatelyStable;
+      let hadColorEnergyLastFrame = true;
 
       // Initialize Main 3D Particle States
       const particles: MainCoinParticle[] = new Array(mainCount);
       const coinBaseRadius =
-        metrics.tier === 'mobile' ? 0.068 : metrics.tier === 'tablet' ? 0.076 : 0.084;
+        metrics.tier === 'mobile' ? 0.076 : metrics.tier === 'tablet' ? 0.086 : 0.095;
 
       for (let i = 0; i < mainCount; i++) {
         const tgt = masTargets[i];
@@ -937,6 +951,8 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
 
           const scatterRadius = metrics.tier === 'mobile' ? 1.05 : 1.45;
           let scatterSum = 0;
+          let maxMotionSq = 0;
+          let maxEnergy = 0;
 
           for (let i = 0; i < mainCount; i++) {
             const pt = particles[i];
@@ -944,6 +960,14 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
             const dx = pt.tx - pt.x;
             const dy = pt.ty - pt.y;
             const dz = pt.tz - pt.z;
+
+            // Fast early-out for completely settled resting coins when cursor is inactive!
+            const distToTargetSq = dx * dx + dy * dy + dz * dz;
+            const velSq = pt.vx * pt.vx + pt.vy * pt.vy + pt.vz * pt.vz;
+
+            if (!pointerWorld.active && distToTargetSq < 0.000004 && velSq < 0.00001 && pt.energy < 0.005) {
+              continue;
+            }
 
             pt.vx += dx * 18.5 * dt;
             pt.vy += dy * 18.5 * dt;
@@ -979,6 +1003,8 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
             pt.y += pt.vy * dt;
             pt.z += pt.vz * dt;
 
+            maxMotionSq = Math.max(maxMotionSq, distToTargetSq + velSq);
+
             if (pt.energy > 0.03) {
               pt.rx += pt.vrx * dt * pt.energy * 2.5;
               pt.ry += pt.vry * dt * pt.energy * 2.5;
@@ -988,6 +1014,7 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
               pt.rz *= Math.pow(0.86, dt * 60);
             }
             pt.energy *= Math.pow(0.16, dt);
+            if (pt.energy > maxEnergy) maxEnergy = pt.energy;
 
             const s = pt.baseScale * (1 + pt.energy * 0.32);
             dummy.position.set(pt.x, pt.y, pt.z);
@@ -996,22 +1023,30 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
             dummy.updateMatrix();
             mainInstanced.setMatrixAt(i, dummy.matrix);
 
-            if (pt.energy > 0.25) {
-              mainInstanced.setColorAt(i, COLOR_LIME);
-            } else {
-              const baseC =
-                pt.masTint === 'lime'
-                  ? COLOR_LIME
-                  : pt.masTint === 'gold'
-                  ? COLOR_GOLD
-                  : pt.masTint === 'sand'
-                  ? COLOR_SAND
-                  : COLOR_WHITE;
-              mainInstanced.setColorAt(i, baseC);
+            if (hadColorEnergyLastFrame || pt.energy > 0.02) {
+              if (pt.energy > 0.25) {
+                mainInstanced.setColorAt(i, COLOR_LIME);
+              } else {
+                const baseC =
+                  pt.masTint === 'lime'
+                    ? COLOR_LIME
+                    : pt.masTint === 'gold'
+                    ? COLOR_GOLD
+                    : pt.masTint === 'sand'
+                    ? COLOR_SAND
+                    : COLOR_WHITE;
+                mainInstanced.setColorAt(i, baseC);
+              }
             }
           }
-          mainInstanced.instanceMatrix.needsUpdate = true;
-          if (mainInstanced.instanceColor) mainInstanced.instanceColor.needsUpdate = true;
+
+          if (maxMotionSq > 0 || pointerWorld.active) {
+            mainInstanced.instanceMatrix.needsUpdate = true;
+          }
+          if ((hadColorEnergyLastFrame || maxEnergy > 0.02) && mainInstanced.instanceColor) {
+            mainInstanced.instanceColor.needsUpdate = true;
+          }
+          hadColorEnergyLastFrame = maxEnergy > 0.02;
 
           // ------------------------------------------------------------------
           // Recurring 3D Shark Jumping Over MAS + Opposite-Side Thrown 3D Money Bundle + Randomized Mid-Air Eating!
@@ -1342,8 +1377,10 @@ const Mas3DScene = forwardRef<Mas3DSceneHandle, Mas3DSceneProps>(function Mas3DS
 
       cleanupAssets = () => {
         logoTex.dispose();
+        atlasTex.dispose();
         coinGeo.dispose();
-        coinMaterials.forEach((m) => m.dispose());
+        coinMaterial.dispose();
+        heroMaterials.forEach((m) => m.dispose());
         sharkHull.materials.forEach((m) => m.dispose());
       };
     });

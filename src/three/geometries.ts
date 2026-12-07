@@ -42,65 +42,116 @@ export interface MoneyBundle3DPoint {
 }
 
 /**
- * Creates a true 3D beveled circular E-Cell coin/medallion geometry & multi-material array
- * so every particle AND the hero medallion is genuinely 3D with metallic rim & textured faces.
+ * Creates a true 3D beveled circular E-Cell coin/medallion geometry:
+ * 1) Rotated anti-clockwise (+62 deg around Z) so the 'e' inside the E-Cell emblem sits straight & upright!
+ * 2) Unified into a SINGLE draw-call UV-atlas MeshStandardMaterial for InstancedMesh (cutting GPU draw calls by 3x!).
  */
 export function create3DECellCoinAssets(logoTexture: THREE.Texture) {
   logoTexture.colorSpace = THREE.SRGBColorSpace;
-  logoTexture.anisotropy = 8;
+  logoTexture.anisotropy = 4;
   logoTexture.needsUpdate = true;
 
-  // Cylinder oriented so circular caps face +Z and -Z (rotateX(PI/2))
-  const coinGeo = new THREE.CylinderGeometry(1, 1, 0.32, 24, 1, false);
+  // Build unified single-material UV atlas: left 85% = circular E-Cell face, right 15% = metallic Champagne-Gold rim!
+  const atlasCanvas = document.createElement('canvas');
+  atlasCanvas.width = 512;
+  atlasCanvas.height = 512;
+  const actx = atlasCanvas.getContext('2d')!;
+  actx.fillStyle = '#e8d8b9';
+  actx.fillRect(0, 0, 512, 512);
+
+  // Draw circular E-Cell logo cleanly into [0..420, 0..420] region
+  const img = logoTexture.image as HTMLImageElement | HTMLCanvasElement | undefined;
+  if (img) {
+    actx.drawImage(img, 0, 0, 420, 420);
+  }
+
+  // Metallic rim gradient swatch in [440..512, 0..512]
+  const rimGrad = actx.createLinearGradient(440, 0, 512, 512);
+  rimGrad.addColorStop(0, '#fff3d6');
+  rimGrad.addColorStop(0.5, '#e4d2ad');
+  rimGrad.addColorStop(1, '#b8a074');
+  actx.fillStyle = rimGrad;
+  actx.fillRect(440, 0, 72, 512);
+
+  const atlasTex = new THREE.CanvasTexture(atlasCanvas);
+  atlasTex.colorSpace = THREE.SRGBColorSpace;
+  atlasTex.anisotropy = 4;
+
+  // 14-segment 3D coin oriented along +Z, then rotated +62° ANTI-CLOCKWISE so the 'e' sits straight!
+  const antiClockwiseStraightenRad = THREE.MathUtils.degToRad(62);
+
+  const coinGeo = new THREE.CylinderGeometry(1, 1, 0.3, 14, 1, false);
   coinGeo.rotateX(Math.PI * 0.5);
+  coinGeo.rotateZ(antiClockwiseStraightenRad);
 
-  // Fix UV orientation on front (+Z) and back (-Z) caps so E-Cell logo is upright
-  const rimMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#e8d8b9'),
-    metalness: 0.85,
-    roughness: 0.22,
+  // Remap group 0 (cylindrical side rim) UVs into [0.88..0.98] metallic rim strip, and caps (groups 1 & 2) into [0..420/512] emblem region, then clear groups for 1 single GPU draw call!
+  const uvAttr = coinGeo.attributes.uv;
+  const capScale = 420 / 512;
+  const sideGroup = coinGeo.groups[0];
+  const indexAttr = coinGeo.index!;
+
+  const sideVerts = new Set<number>();
+  if (sideGroup && indexAttr) {
+    for (let i = sideGroup.start; i < sideGroup.start + sideGroup.count; i++) {
+      sideVerts.add(indexAttr.getX(i));
+    }
+  }
+
+  for (let v = 0; v < uvAttr.count; v++) {
+    if (sideVerts.has(v)) {
+      uvAttr.setXY(v, 0.9 + (uvAttr.getX(v) * 0.08), uvAttr.getY(v));
+    } else {
+      // Canvas Y vs WebGL flipY adjustment into [0..capScale] top-left square (WebGL v=1 is top of canvas!)
+      const u = uvAttr.getX(v) * capScale;
+      const wv = 1 - (1 - uvAttr.getY(v)) * capScale;
+      uvAttr.setXY(v, u, wv);
+    }
+  }
+  uvAttr.needsUpdate = true;
+  coinGeo.clearGroups();
+
+  const unifiedCoinMat = new THREE.MeshStandardMaterial({
+    map: atlasTex,
+    metalness: 0.28,
+    roughness: 0.3,
   });
 
-  const faceMat = new THREE.MeshStandardMaterial({
-    map: logoTexture,
-    metalness: 0.18,
-    roughness: 0.32,
-    transparent: false,
-  });
-
-  // Hero large 3D medallion with extra bevel detail (lathe / beveled cylinder + metallic outer ring)
+  // Hero large 3D medallion — ALSO rotated +62° anti-clockwise so the 'e' appears straight right from the very start!
   const heroGroup = new THREE.Group();
-  const heroCoreGeo = new THREE.CylinderGeometry(1, 1, 0.16, 64);
+  const heroCoreGeo = new THREE.CylinderGeometry(1, 1, 0.16, 56);
   heroCoreGeo.rotateX(Math.PI * 0.5);
+  heroCoreGeo.rotateZ(antiClockwiseStraightenRad);
 
   const heroFaceMat = new THREE.MeshStandardMaterial({
     map: logoTexture,
     bumpMap: logoTexture,
-    bumpScale: 0.025,
+    bumpScale: 0.022,
     metalness: 0.15,
     roughness: 0.26,
   });
 
   const heroRimMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color('#f0d48a'),
-    metalness: 0.92,
-    roughness: 0.16,
+    metalness: 0.9,
+    roughness: 0.18,
     emissive: new THREE.Color('#1d2b06'),
-    emissiveIntensity: 0.22,
+    emissiveIntensity: 0.2,
   });
 
   const heroCore = new THREE.Mesh(heroCoreGeo, [heroRimMat, heroFaceMat, heroFaceMat]);
   heroGroup.add(heroCore);
 
   // Sculpted 3D beveled torus bezel around the circular E-Cell medallion
-  const bezelGeo = new THREE.TorusGeometry(1.005, 0.055, 24, 72);
+  const bezelGeo = new THREE.TorusGeometry(1.005, 0.055, 18, 56);
   const bezelMesh = new THREE.Mesh(bezelGeo, heroRimMat);
   heroGroup.add(bezelMesh);
 
   return {
     coinGeo,
-    coinMaterials: [rimMat, faceMat, faceMat],
+    coinMaterial: unifiedCoinMat,
+    atlasTex,
     heroGroup,
+    heroMaterials: [heroRimMat, heroFaceMat],
   };
 }
 
