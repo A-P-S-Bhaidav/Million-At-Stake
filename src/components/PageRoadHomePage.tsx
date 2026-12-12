@@ -7,6 +7,33 @@ import UnderwaterAmbientShark from './UnderwaterAmbientShark.tsx';
 interface PageRoadHomePageProps {
   metrics: ViewportMetrics;
   isRevealed: boolean;
+  onOpenAdmin?: () => void;
+}
+
+function canInnerContainerScroll(target: EventTarget | null, stepDir: number): boolean {
+  let node = target instanceof HTMLElement ? target : null;
+  while (node && node !== document.body) {
+    if (node.dataset.masModal === 'true') {
+      return true;
+    }
+    const style = window.getComputedStyle(node);
+    const overflowY = style.overflowY;
+    const isScrollable =
+      node.dataset.masScrollable === 'true' ||
+      overflowY === 'auto' ||
+      overflowY === 'scroll';
+
+    if (isScrollable && node.scrollHeight > node.clientHeight + 3) {
+      if (stepDir > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 3) {
+        return true;
+      }
+      if (stepDir < 0 && node.scrollTop > 3) {
+        return true;
+      }
+    }
+    node = node.parentElement;
+  }
+  return false;
 }
 
 function quinticEaseInOut(t: number): number {
@@ -27,6 +54,7 @@ function cubicOut(t: number): number {
 export default function PageRoadHomePage({
   metrics,
   isRevealed,
+  onOpenAdmin,
 }: PageRoadHomePageProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [heroSimActive, setHeroSimActive] = useState(true);
@@ -45,6 +73,7 @@ export default function PageRoadHomePage({
     wheelLockUntil: 0,
     touchStartY: null as number | null,
     touchStartX: null as number | null,
+    touchTarget: null as EventTarget | null,
   });
 
   // Apply 3D Page Road & Genie Funnel Transforms directly on GPU compositor refs (0ms React overhead!)
@@ -248,13 +277,16 @@ export default function PageRoadHomePage({
     if (!isRevealed) return;
 
     const handleWheel = (e: WheelEvent) => {
+      if (document.querySelector('[data-mas-modal="true"]')) return;
       if (Math.abs(e.deltaY) < 18) return;
+      const stepDir = e.deltaY > 0 ? 1 : -1;
+      if (canInnerContainerScroll(e.target, stepDir)) return;
+
       const now = performance.now();
       const st = animRef.current;
       if (now < st.wheelLockUntil) return;
 
       // Scroll down (deltaY > 0) -> next section below (+1); Scroll up (deltaY < 0) -> previous section above (-1)
-      const stepDir = e.deltaY > 0 ? 1 : -1;
       const baseIdx = st.isMoving ? st.targetIndex : Math.round(st.pos);
       const nextIdx = Math.max(0, Math.min(HOME_SECTIONS.length - 1, baseIdx + stepDir));
 
@@ -265,8 +297,9 @@ export default function PageRoadHomePage({
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('[data-mas-modal="true"]')) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
       const st = animRef.current;
       const baseIdx = st.isMoving ? st.targetIndex : Math.round(st.pos);
@@ -290,18 +323,24 @@ export default function PageRoadHomePage({
       if (e.touches.length !== 1) return;
       animRef.current.touchStartY = e.touches[0].clientY;
       animRef.current.touchStartX = e.touches[0].clientX;
+      animRef.current.touchTarget = e.target;
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
+      if (document.querySelector('[data-mas-modal="true"]')) return;
       const st = animRef.current;
       if (st.touchStartY === null || !e.changedTouches.length) return;
       const dy = st.touchStartY - e.changedTouches[0].clientY;
       const dx = Math.abs((st.touchStartX ?? 0) - e.changedTouches[0].clientX);
+      const startTarget = st.touchTarget;
       st.touchStartY = null;
       st.touchStartX = null;
+      st.touchTarget = null;
 
       if (Math.abs(dy) < 50 || dx > Math.abs(dy)) return;
       const stepDir = dy > 0 ? 1 : -1;
+      if (canInnerContainerScroll(startTarget, stepDir)) return;
+
       const baseIdx = st.isMoving ? st.targetIndex : Math.round(st.pos);
       navigateToSection(baseIdx + stepDir);
     };
@@ -431,6 +470,8 @@ export default function PageRoadHomePage({
                 isHeroActive: idx === 0 && heroSimActive,
                 isSectionActive: activeIndex === idx,
                 ambientPaused,
+                onNavigateToSection: navigateToSection,
+                onOpenAdmin,
               })}
             </section>
           ))}
