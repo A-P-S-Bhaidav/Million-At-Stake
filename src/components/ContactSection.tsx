@@ -21,8 +21,9 @@ export default function ContactSection({
   return (
     <div
       data-mas-scrollable="true"
-      className="flex h-full w-full flex-col justify-between overflow-y-auto px-3 pt-16 pb-5 sm:px-5 sm:pt-20 lg:justify-center lg:px-7"
+      className="flex h-full w-full flex-col overflow-y-auto px-3 pt-16 pb-6 sm:px-5 sm:pt-20 lg:px-8 xl:px-10"
     >
+      <div className="mx-auto my-auto flex w-full max-w-[1440px] flex-col">
       {/* Header */}
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3 lg:mb-5">
         <div>
@@ -196,7 +197,8 @@ export default function ContactSection({
             </button>
           )}
         </div>
-      </footer>
+        </footer>
+      </div>
     </div>
   );
 }

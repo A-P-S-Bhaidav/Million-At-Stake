@@ -1,6 +1,15 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
+function normalizeSupabaseProjectUrl(input: string): string {
+  return input
+    .trim()
+    .replace(/\/rest\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
+}
+
+const rawUrl = normalizeSupabaseProjectUrl(
+  (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? ''
+);
 const rawAnonKey =
   (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
 

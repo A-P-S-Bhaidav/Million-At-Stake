@@ -212,8 +212,9 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
     <>
       <div
         data-mas-scrollable="true"
-        className="flex h-full w-full flex-col justify-between overflow-y-auto px-3 pt-16 pb-5 sm:px-5 sm:pt-20 lg:justify-center lg:px-7"
+        className="flex h-full w-full flex-col overflow-y-auto px-3 pt-16 pb-6 sm:px-5 sm:pt-20 lg:px-8 xl:px-10"
       >
+        <div className="mx-auto my-auto flex w-full max-w-[1440px] flex-col">
         {/* Header + Category Filter Pills + Mode Switcher */}
         <div className="mb-2.5 flex flex-col gap-2 sm:mb-3.5">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -420,6 +421,7 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
             ))}
           </div>
         )}
+        </div>
       </div>
 
       {/* Full-Screen Glass Lightbox Modal */}
