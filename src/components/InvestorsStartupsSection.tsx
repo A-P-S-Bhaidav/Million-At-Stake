@@ -25,12 +25,12 @@ export default function InvestorsStartupsSection() {
   return (
     <div
       data-mas-scrollable="true"
-      className="flex h-full w-full flex-col overflow-y-auto px-2.5 pt-[66px] pb-3 sm:px-3.5 lg:px-4 lg:pr-6"
+      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[56px] pb-2.5 sm:px-2.5 lg:px-3"
     >
-      <div className="mx-auto my-auto flex w-full max-w-[1760px] flex-col">
+      <div className="flex w-full flex-1 flex-col">
         {/* Centered Header + Cohort Filter Pills */}
-        <div className="mb-3 flex flex-col items-center gap-2 text-center">
-          <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
+        <div className="mb-2 flex flex-col items-center gap-1.5 text-center">
+          <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Previous Investors &amp; Startups
           </h2>
 
@@ -78,11 +78,11 @@ export default function InvestorsStartupsSection() {
           </div>
         </div>
 
-        {/* Main Split Showcase */}
-        <div className="grid w-full grid-cols-1 gap-3 lg:grid-cols-12 lg:gap-3.5">
+        {/* Main Split Showcase filling full width & height */}
+        <div className="grid w-full flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12 lg:gap-3">
           {/* Left 5 Columns: Past Investors */}
           {(activeTab === 'both' || activeTab === 'investors') && (
-            <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-[#f0d48a]/22 bg-[#080c15]/90 p-3.5 sm:p-4 lg:col-span-5">
+            <div className="flex flex-col gap-2.5 rounded-2xl border border-[#f0d48a]/22 bg-[#080c15]/90 p-3.5 sm:p-4 lg:col-span-5">
               <div className="flex items-center justify-center gap-2 border-b border-white/10 pb-2">
                 <Briefcase className="h-4 w-4 text-[#f0d48a]" />
                 <h3 className="font-['Syne'] text-sm font-bold tracking-wide text-[#f0d48a] sm:text-base">
@@ -90,7 +90,7 @@ export default function InvestorsStartupsSection() {
                 </h3>
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {MAS_PREVIOUS_INVESTORS.map((inv) => (
                   <div
                     key={inv.id}
@@ -113,7 +113,7 @@ export default function InvestorsStartupsSection() {
 
           {/* Right 7 Columns: Funded Startups */}
           {(activeTab === 'both' || activeTab === 'startups') && (
-            <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-[#9eff1a]/25 bg-[#080d14]/90 p-3.5 sm:p-4 lg:col-span-7">
+            <div className="flex flex-col gap-2.5 rounded-2xl border border-[#9eff1a]/25 bg-[#080d14]/90 p-3.5 sm:p-4 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-[#9eff1a]" />
@@ -127,7 +127,7 @@ export default function InvestorsStartupsSection() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {filteredStartups.map((st) => {
                   const barPct = Math.min(100, Math.round((st.amountLakhs / 65) * 100));
                   return (
@@ -137,7 +137,7 @@ export default function InvestorsStartupsSection() {
                       initial={{ opacity: 0, scale: 0.98 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.22 }}
-                      className="group flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#0b111b]/95 p-3 transition-colors hover:border-[#9eff1a]/55"
+                      className="group flex flex-col justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#0b111b]/95 p-3.5 transition-colors hover:border-[#9eff1a]/55"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>

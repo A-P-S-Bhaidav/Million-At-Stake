@@ -138,12 +138,12 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
   return (
     <div
       data-mas-scrollable="true"
-      className="flex h-full w-full flex-col overflow-y-auto px-2.5 pt-[66px] pb-3 sm:px-3.5 lg:px-4 lg:pr-6"
+      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[56px] pb-2.5 sm:px-2.5 lg:px-3"
     >
-      <div className="mx-auto my-auto flex w-full max-w-[1760px] flex-col">
+      <div className="flex w-full flex-1 flex-col">
         {/* Centered Header + Date Selector Pills */}
-        <div className="mb-3 flex flex-col items-center gap-2 text-center sm:mb-4">
-          <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
+        <div className="mb-2 flex flex-col items-center gap-1.5 text-center">
+          <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             MAS Timeline
           </h2>
 
@@ -175,8 +175,8 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
 
         {/* DESKTOP & TABLET: Swimming Shark Ocean Current + 3 Centered Milestone Cards */}
         {!isMobile ? (
-          <div className="relative flex w-full flex-col gap-3">
-            <div className="relative h-32 w-full overflow-hidden rounded-2xl border border-[#f0d48a]/20 bg-gradient-to-b from-[#080c15]/90 via-[#060911]/95 to-[#080c15]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] lg:h-40">
+          <div className="relative flex w-full flex-1 flex-col gap-3">
+            <div className="relative min-h-[140px] w-full flex-[0.42] overflow-hidden rounded-2xl border border-[#f0d48a]/20 bg-gradient-to-b from-[#080c15]/90 via-[#060911]/95 to-[#080c15]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
               <svg
                 viewBox="0 0 1000 210"
                 className="h-full w-full"
@@ -322,7 +322,7 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
               </svg>
             </div>
 
-            <div className="grid w-full grid-cols-3 gap-3 lg:gap-4">
+            <div className="grid w-full flex-[0.58] grid-cols-3 gap-3">
               {MAS_TIMELINE_MILESTONES.map((ms, idx) => {
                 const isAct = activePhase === idx;
                 const Icon = PHASE_ICONS[idx % PHASE_ICONS.length];
@@ -339,11 +339,11 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
                       setActivePhase(idx);
                     }}
                     animate={{
-                      y: isAct ? -5 : 0,
-                      scale: isAct ? 1.01 : 1,
+                      y: isAct ? -4 : 0,
+                      scale: isAct ? 1.008 : 1,
                     }}
                     transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-                    className={`relative flex min-h-[190px] cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border p-5 text-center transition-colors lg:min-h-[210px] ${
+                    className={`relative flex min-h-[190px] cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border p-5 text-center transition-colors ${
                       isAct
                         ? 'border-[#9eff1a]/85 bg-gradient-to-b from-[#111b15]/95 to-[#090d16]/95 shadow-[0_18px_44px_rgba(158,255,26,0.18)]'
                         : 'border-[#e4d5b7]/16 bg-[#0a0e17]/85 hover:border-[#f0d48a]/45'

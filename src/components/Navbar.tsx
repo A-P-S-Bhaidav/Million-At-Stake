@@ -37,11 +37,11 @@ export default function Navbar({
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-2.5 pt-2 sm:px-3.5 lg:px-4">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-2 pt-1.5 sm:px-2.5 lg:px-3">
         <div
           ref={navBarRef}
           onMouseMove={handleMouseMove}
-          className="group pointer-events-auto relative mx-auto flex w-full max-w-[1800px] items-center justify-between overflow-hidden rounded-2xl border border-[#f0d48a]/20 bg-[#070a12]/85 px-3.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl transition-colors duration-300 hover:border-[#9eff1a]/35 sm:px-4"
+          className="group pointer-events-auto relative flex w-full items-center justify-between overflow-hidden rounded-xl border border-[#f0d48a]/20 bg-[#070a12]/88 px-3 py-1.5 shadow-[0_10px_32px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl transition-colors duration-300 hover:border-[#9eff1a]/35 sm:px-3.5"
         >
           {/* Radial Cursor Spotlight Glow */}
           <div

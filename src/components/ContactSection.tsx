@@ -19,34 +19,34 @@ export default function ContactSection({
   return (
     <div
       data-mas-scrollable="true"
-      className="flex h-full w-full flex-col overflow-y-auto px-2.5 pt-[66px] pb-3 sm:px-3.5 lg:px-4 lg:pr-6"
+      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[56px] pb-2.5 sm:px-2.5 lg:px-3"
     >
-      <div className="mx-auto my-auto flex w-full max-w-[1760px] flex-col">
+      <div className="flex w-full flex-1 flex-col">
         {/* Centered Header */}
-        <div className="mb-3 flex flex-col items-center text-center lg:mb-4">
-          <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
+        <div className="mb-2 flex flex-col items-center text-center">
+          <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Contact Us
           </h2>
-          <p className="mt-0.5 text-xs text-[#e4d5b7]/80 sm:text-sm">
+          <p className="text-xs text-[#e4d5b7]/80">
             Entrepreneurship Cell, IIT Kharagpur · Global Entrepreneurship Summit 2027
           </p>
         </div>
 
-        {/* Main Content Grid: 4 Core Coordinators + Campus Venue & Key Dates */}
-        <div className="grid w-full grid-cols-1 gap-3 lg:grid-cols-12 lg:gap-4">
-          {/* Left 7 Cols: 4 Coordinators with Direct Email & Phone */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#e4d5b7]/18 bg-[#090d16]/90 p-4 shadow-[0_14px_35px_rgba(0,0,0,0.45)] sm:p-5 lg:col-span-7">
+        {/* Main Content Grid filling full width & height */}
+        <div className="grid w-full flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12 lg:gap-3">
+          {/* Left 7 Cols: 4 Coordinators */}
+          <div className="flex flex-col rounded-2xl border border-[#e4d5b7]/18 bg-[#090d16]/90 p-4 shadow-[0_14px_35px_rgba(0,0,0,0.45)] sm:p-5 lg:col-span-7">
             <div className="mb-3 border-b border-white/[0.08] pb-2 text-center">
               <h3 className="font-['Syne'] text-base font-bold text-[#f0d48a] sm:text-lg">
                 Event Coordinators
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
               {MAS_COORDINATORS.map((person) => (
                 <div
                   key={person.id}
-                  className="group flex flex-col items-center rounded-xl border border-white/[0.08] bg-[#060910]/90 p-4 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9eff1a]/55"
+                  className="group flex flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-[#060910]/90 p-4 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9eff1a]/55"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#f0d48a]/35 bg-gradient-to-br from-[#9eff1a]/20 via-[#0d1422] to-[#f0d48a]/15 font-['Syne'] text-lg font-extrabold text-white">
                     {person.name.charAt(0)}
@@ -79,7 +79,7 @@ export default function ContactSection({
 
           {/* Right 5 Cols: Venue, Key Dates & Official E-Cell Website */}
           <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#f0d48a]/22 bg-[#080c14]/92 p-4 sm:p-5 lg:col-span-5">
-            <div className="space-y-3">
+            <div className="flex flex-1 flex-col justify-around gap-3">
               <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-[#05080f] p-3.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9eff1a]" />
                 <div>
@@ -150,7 +150,7 @@ export default function ContactSection({
         </div>
 
         {/* Centered Footer */}
-        <footer className="mt-3 flex flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-[#f0d48a]/18 bg-[#070a12]/90 px-4 py-2 text-center">
+        <footer className="mt-2.5 flex flex-wrap items-center justify-center gap-2.5 rounded-xl border border-[#f0d48a]/18 bg-[#070a12]/90 px-4 py-1.5 text-center">
           <img
             src="/mas-logo.png"
             alt="Million At Stake"

@@ -65,7 +65,7 @@ function TiltPhotoVaultCard({
       }}
       transition={{ type: 'spring', stiffness: 320, damping: 24 }}
       style={{ transformStyle: 'preserve-3d' }}
-      className={`${span} group relative flex h-[165px] cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#e4d5b7]/20 bg-[#090d16] p-3.5 shadow-[0_14px_35px_rgba(0,0,0,0.55)] transition-colors hover:border-[#9eff1a]/65 sm:h-[195px] lg:h-[225px]`}
+      className={`${span} group relative flex h-full min-h-[175px] cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#e4d5b7]/20 bg-[#090d16] p-3.5 shadow-[0_14px_35px_rgba(0,0,0,0.55)] transition-colors hover:border-[#9eff1a]/65 sm:min-h-[205px]`}
     >
       <img
         src={photo.src}
@@ -172,12 +172,12 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
     <>
       <div
         data-mas-scrollable="true"
-        className="flex h-full w-full flex-col overflow-y-auto px-2.5 pt-[66px] pb-3 sm:px-3.5 lg:px-4 lg:pr-6"
+        className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[56px] pb-2.5 sm:px-2.5 lg:px-3"
       >
-        <div className="mx-auto my-auto flex w-full max-w-[1760px] flex-col">
+        <div className="flex w-full flex-1 flex-col">
           {/* Centered Header + Filters + Mode Switcher */}
-          <div className="mb-3 flex flex-col items-center gap-2 text-center">
-            <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
+          <div className="mb-2 flex flex-col items-center gap-1.5 text-center">
+            <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               Gallery
             </h2>
 
@@ -234,9 +234,9 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
           </div>
 
           {viewMode === 'featured' ? (
-            <>
+            <div className="flex w-full flex-1 flex-col gap-2.5">
               <div
-                className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 lg:grid-cols-12 lg:gap-3"
+                className="grid w-full flex-1 grid-cols-1 gap-2.5 sm:grid-cols-3 lg:grid-cols-12 lg:gap-3"
                 style={{ perspective: '1000px' }}
               >
                 {featuredVaultPhotos.map(({ photo, span }) => (
@@ -249,7 +249,7 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                 ))}
               </div>
 
-              <div className="mt-2.5 flex w-full flex-col gap-2.5 overflow-hidden lg:mt-3">
+              <div className="flex w-full flex-col gap-2.5 overflow-hidden">
                 <div className="relative w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#070a12]/80 py-2">
                   <motion.div
                     animate={paused ? { x: '0%' } : { x: ['0%', '-50%'] }}
@@ -261,7 +261,7 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                         key={`sa-${photo.id}-${idx}`}
                         type="button"
                         onClick={() => setLightboxPhotoId(photo.id)}
-                        className="group relative flex h-24 w-48 flex-shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-xl border border-[#f0d48a]/25 bg-[#0a0f1a] p-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9eff1a] sm:h-28 sm:w-56"
+                        className="group relative flex h-28 w-52 flex-shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-xl border border-[#f0d48a]/25 bg-[#0a0f1a] p-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9eff1a] sm:h-32 sm:w-64"
                       >
                         <img
                           src={photo.src}
@@ -293,7 +293,7 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                           key={`sb-${photo.id}-${idx}`}
                           type="button"
                           onClick={() => setLightboxPhotoId(photo.id)}
-                          className="group relative flex h-24 w-52 flex-shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-xl border border-[#e4d5b7]/20 bg-[#0a0f1a] p-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#f0d48a] sm:h-28 sm:w-60"
+                          className="group relative flex h-28 w-56 flex-shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-xl border border-[#e4d5b7]/20 bg-[#0a0f1a] p-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#f0d48a] sm:h-32 sm:w-64"
                         >
                           <img
                             src={photo.src}
@@ -314,9 +314,9 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                   </div>
                 )}
               </div>
-            </>
+            </div>
           ) : (
-            <div className="grid max-h-[68dvh] w-full grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3 xl:grid-cols-6">
+            <div className="grid w-full flex-1 grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3 xl:grid-cols-6">
               {filteredPhotos.map((photo) => (
                 <button
                   key={photo.id}

@@ -201,15 +201,15 @@ export default function RegistrationSection() {
     <div
       ref={scrollContainerRef}
       data-mas-scrollable="true"
-      className="flex h-full w-full flex-col overflow-y-auto px-2.5 pt-[66px] pb-3 sm:px-3.5 lg:px-4 lg:pr-6"
+      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[56px] pb-2.5 sm:px-2.5 lg:px-3"
     >
-      <div className="mx-auto my-auto flex w-full max-w-[1760px] flex-col">
+      <div className="flex w-full flex-1 flex-col">
         {/* Centered Header */}
-        <div className="mb-3 flex flex-col items-center text-center">
-          <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
+        <div className="mb-2 flex flex-col items-center text-center">
+          <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Startup Registration
           </h2>
-          <p className="mt-0.5 text-xs text-[#e4d5b7]/80 sm:text-sm">
+          <p className="text-xs text-[#e4d5b7]/80">
             Application Deadline: 10th January · Fields marked with{' '}
             <span className="font-semibold text-[#9eff1a]">*</span> are required
           </p>
@@ -219,7 +219,7 @@ export default function RegistrationSection() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="flex w-full flex-col gap-3 rounded-2xl border border-[#f0d48a]/25 bg-[#090d16]/95 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.6)] sm:p-5"
+            className="flex w-full flex-1 flex-col justify-between gap-3 rounded-2xl border border-[#f0d48a]/25 bg-[#090d16]/95 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.6)] sm:p-5"
           >
             {submitError && (
               <div
@@ -231,8 +231,8 @@ export default function RegistrationSection() {
               </div>
             )}
 
-            {/* Compact Responsive 3-Column Laptop Grid for the 10 Questions */}
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-12">
+            {/* Responsive 12-Column Laptop Grid filling vertical height evenly */}
+            <div className="grid flex-1 content-around grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-12 lg:gap-4">
               {/* 1. Email* */}
               <div className="flex flex-col gap-1 lg:col-span-3">
                 <label
@@ -390,7 +390,7 @@ export default function RegistrationSection() {
                 <textarea
                   id="reg-summary"
                   name="startup_summary"
-                  rows={2}
+                  rows={3}
                   required
                   value={startupSummary}
                   onChange={(e) => {
@@ -637,7 +637,7 @@ export default function RegistrationSection() {
           </form>
         ) : (
           /* Submission Confirmation */
-          <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-2xl border border-[#9eff1a]/50 bg-[#091210]/95 p-6 text-center shadow-[0_20px_60px_rgba(158,255,26,0.14)]">
+          <div className="mx-auto my-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-2xl border border-[#9eff1a]/50 bg-[#091210]/95 p-6 text-center shadow-[0_20px_60px_rgba(158,255,26,0.14)]">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#9eff1a]/20 text-[#9eff1a]">
               <CheckCircle2 className="h-6 w-6" />
             </span>

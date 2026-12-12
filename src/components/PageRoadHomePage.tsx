@@ -398,28 +398,6 @@ export default function PageRoadHomePage({
         onSelectSection={navigateToSection}
       />
 
-      {/* Discreet Right-Edge Road Milestone Dots on Large Screens */}
-      <div
-        className="fixed top-1/2 right-1.5 z-30 hidden -translate-y-1/2 flex-col gap-2 rounded-full border border-[#f0d48a]/18 bg-[#070a12]/70 px-1 py-2.5 backdrop-blur-md xl:flex"
-        role="navigation"
-        aria-label="Section Milestones"
-      >
-        {HOME_SECTIONS.map((sec, idx) => (
-          <button
-            key={sec.id}
-            type="button"
-            onClick={() => navigateToSection(idx)}
-            title={`${sec.number} — ${sec.title}`}
-            aria-label={`Jump to ${sec.title}`}
-            className={`h-2 w-2 cursor-pointer rounded-full transition-all duration-200 ${
-              activeIndex === idx
-                ? 'scale-125 bg-[#9eff1a] shadow-[0_0_8px_#9eff1a]'
-                : 'border border-[#e4d5b7]/45 bg-transparent hover:border-[#f0d48a]'
-            }`}
-          />
-        ))}
-      </div>
-
       {/* 3D Page Road with Genie Scroll Stage */}
       <div
         className="relative z-10 h-[100dvh] w-full overflow-hidden"
