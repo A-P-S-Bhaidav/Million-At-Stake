@@ -7,7 +7,6 @@ import UnderwaterAmbientShark from './UnderwaterAmbientShark.tsx';
 interface PageRoadHomePageProps {
   metrics: ViewportMetrics;
   isRevealed: boolean;
-  onOpenAdmin?: () => void;
 }
 
 function canInnerContainerScroll(target: EventTarget | null, stepDir: number): boolean {
@@ -54,11 +53,10 @@ function cubicOut(t: number): number {
 export default function PageRoadHomePage({
   metrics,
   isRevealed,
-  onOpenAdmin,
 }: PageRoadHomePageProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [heroSimActive, setHeroSimActive] = useState(true);
-  const [ambientPaused, setAmbientPaused] = useState(false);
+  const [ambientPaused] = useState(false);
 
   const worldRef = useRef<HTMLDivElement | null>(null);
   const horizonRef = useRef<HTMLDivElement | null>(null);
@@ -397,15 +395,12 @@ export default function PageRoadHomePage({
       <Navbar
         navItems={navItems}
         activeIndex={activeIndex}
-        ambientPaused={ambientPaused}
         onSelectSection={navigateToSection}
-        onToggleMotion={() => setAmbientPaused((p) => !p)}
-        onOpenAdmin={onOpenAdmin}
       />
 
       {/* Discreet Right-Edge Road Milestone Dots on Large Screens */}
       <div
-        className="fixed top-1/2 right-2.5 z-30 hidden -translate-y-1/2 flex-col gap-2.5 rounded-full border border-[#f0d48a]/18 bg-[#070a12]/70 px-1.5 py-3 backdrop-blur-md xl:flex"
+        className="fixed top-1/2 right-1.5 z-30 hidden -translate-y-1/2 flex-col gap-2 rounded-full border border-[#f0d48a]/18 bg-[#070a12]/70 px-1 py-2.5 backdrop-blur-md xl:flex"
         role="navigation"
         aria-label="Section Milestones"
       >
@@ -472,7 +467,6 @@ export default function PageRoadHomePage({
                 isSectionActive: activeIndex === idx,
                 ambientPaused,
                 onNavigateToSection: navigateToSection,
-                onOpenAdmin,
               })}
             </section>
           ))}
