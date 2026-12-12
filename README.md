@@ -1,32 +1,56 @@
-# Million At Stake — The Shark Tank of Kharagpur
+# Million At Stake (MAS) — Entrepreneurship Cell, IIT Kharagpur
 
-Official 3D WebGL interactive web platform for **Million At Stake (MAS)**, **Entrepreneurship Cell, IIT Kharagpur**.
-
-## Tech Stack
-- **TypeScript + React 19 + Vite 6**
-- **Three.js (WebGL PBR & Custom GLSL Shaders)** — GPU `InstancedMesh` 3D E-Cell beveled medallions, anatomical 3D Great White Shark rig, 3D money bundles, and real-time 3D planar mirror glass-water reflections
-- **Tailwind CSS v4** — Edge-to-edge minimal-padding responsive layout architecture
-- **Framer Motion + GSAP** — Liquid Navbar indicator physics, 3D magnetic-tilt Gallery vaults, and zero-lag 120fps ref-driven Page Road Genie scrolling
-- **Lucide React** — Crisp UI iconography
-
-## Key Features
-1. **3D WebGL Landing Choreography (`src/components/Mas3DScene.tsx`)**
-   - Dual-edge 3D particle integration (half left edge, half right edge) into a 3D beveled circular E-Cell medallion.
-   - Smooth Thanos-snap disintegration wave into an invisible obsidian-glass 3D water surface with real-time planar mirror reflections (`src/three/GlassWaterReflector.ts`).
-   - Anatomical 3D Great White Shark (glowing eyes, articulated open mouth, sharp conical white teeth, side pectoral fins, dorsal & caudal fins) continuously disintegrating from start to end of its leap into a monumental 3D-extruded **`M A S`**.
-   - Center showcase featuring the big **Million At Stake** logo (Landing only), `"Entrepreneurship Cell, IIT Kharagpur presents"`, `"Million At Stake"` with an animated SVG highlighter & pen flourish on `"Million"`, and `"The Shark Tank of Kharagpur"`.
-   - Stabilized 3D sharks leaping over `MAS` while opposite-side thrown 3D logo-particle money bundles are intercepted and eaten at randomized mid-air positions.
-2. **Radial Spiderweb Glass Shatter (`src/components/GlassShatterTransition.tsx`)**
-   - Fractures the composite 3D WebGL + typography landing frame into tumbling 3D glass shards to reveal the Home Page.
-3. **Home Page & Ambient Underwater Predator (`src/components/PageRoadHomePage.tsx`)**
-   - **Navbar (`src/components/Navbar.tsx`)**: Features the MAS logo, liquid active pill, cursor spotlight, `Gallery` after `Register` (`Hero` & `Past Funds` removed), and a staggered frosted-glass mobile drawer.
-   - **Predator Current Shark Timeline (`src/components/SharkTimelineSection.tsx`)**: Live swimming Great White Shark patrolling and darting between sonar milestone nodes.
-   - **Static & Kinetic Gallery (`src/components/GallerySection.tsx`)**: 3D magnetic-tilt architectural vaults paired with counter-flowing 3D kinetic streams.
-   - **Underwater Ambient 3D Shark (`src/components/UnderwaterAmbientShark.tsx`)**: Roams random curved spline paths from edge to edge behind the Home Page with underwater caustic blur.
-   - **120fps Natural-Direction Page Road Genie Scroll**: Direct GPU compositor ref transforms with zero React re-render lag.
+Official **Million At Stake (10th Edition · Global Entrepreneurship Summit 2027)** web platform built with **React 19, TypeScript, Vite 6, Three.js WebGL, Tailwind CSS v4, Framer Motion, Supabase Realtime & Storage, and SheetJS (`xlsx`)**.
 
 ## Local Development
+
 ```bash
 npm install
 npm run dev
 ```
+
+- **Main Website**: `http://localhost:5173/`
+- **Secured Admin Portal**: `http://localhost:5173/admin` (or click **Admin** in the Navbar / **Admin Portal** in the Contact section)
+  - **Testing Email**: Any valid email address (e.g. `admin@ecell-iitkgp.org`)
+  - **Testing Password**: `GES_Machaenge`
+
+---
+
+## Connecting Supabase (Database, Pitch Deck Storage & Realtime Updates)
+
+1. **Create a Supabase Project**
+   - Sign in at [https://supabase.com/dashboard](https://supabase.com/dashboard) and click **New Project**.
+2. **Run the Database & Storage Schema**
+   - Open **SQL Editor → New Query** in your Supabase dashboard.
+   - Paste the entire contents of [`supabase/schema.sql`](./supabase/schema.sql) and click **Run**.
+   - This creates:
+     - `public.mas_registrations` table with Row Level Security policies
+     - `supabase_realtime` WebSocket publication so the Admin Portal updates live as startups register
+     - `pitch-decks` Storage bucket (up to 25 MB per file) for direct pitch deck uploads
+3. **Configure Environment Variables**
+   - In Supabase, open **Project Settings → API** and copy your **Project URL** and **`anon` `public` API Key**.
+   - Copy `.env.example` to `.env` in the project root:
+     ```env
+     VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
+     VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_PUBLIC_KEY
+     ```
+   - Restart `npm run dev` locally. For **Vercel** deployments, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under **Vercel Project → Settings → Environment Variables** and redeploy.
+
+---
+
+## Strict Bulk Import Column Format (Admin Portal)
+
+Bulk imports via **Google Sheet Link**, **CSV**, or **XLSX** are strictly validated and will only be inserted into the database when the spreadsheet's 10 column headers match the showcasing table in exact name and order:
+
+1. `Email`
+2. `Name of the Startup`
+3. `Category`
+4. `Founding Year`
+5. `Startup Summary`
+6. `Competitor Startups`
+7. `Previous Funding`
+8. `Startup Website Link`
+9. `Pitch Deck`
+10. `Based Out Of`
+
+You can download pre-formatted `.CSV` and `.XLSX` templates directly inside `/admin` → **Add Sheet / CSV / XLSX**.

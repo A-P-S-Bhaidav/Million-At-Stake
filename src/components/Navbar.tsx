@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Pause, Play, Sparkles } from 'lucide-react';
+import { Menu, X, Pause, Play, Sparkles, Shield } from 'lucide-react';
 
 export interface NavSectionItem {
   index: number;
@@ -16,6 +16,7 @@ interface NavbarProps {
   ambientPaused: boolean;
   onSelectSection: (index: number) => void;
   onToggleMotion: () => void;
+  onOpenAdmin?: () => void;
 }
 
 /**
@@ -31,6 +32,7 @@ export default function Navbar({
   ambientPaused,
   onSelectSection,
   onToggleMotion,
+  onOpenAdmin,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -172,6 +174,18 @@ export default function Navbar({
               )}
             </button>
 
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="hidden cursor-pointer items-center gap-1.5 rounded-full border border-[#f0d48a]/25 bg-[#0b0f19]/80 px-3 py-1.5 font-mono text-[11px] tracking-wider text-[#f0d48a] uppercase transition-all duration-200 hover:border-[#9eff1a]/60 hover:text-[#9eff1a] sm:flex"
+                title="Open Secured Admin Portal"
+              >
+                <Shield className="h-3 w-3" aria-hidden="true" />
+                <span>Admin</span>
+              </button>
+            )}
+
             {/* Mobile / Tablet Glass Menu Trigger */}
             <button
               type="button"
@@ -262,13 +276,28 @@ export default function Navbar({
                 >
                   ← Return to MAS Arena
                 </button>
-                <button
-                  type="button"
-                  onClick={onToggleMotion}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#f0d48a]/25 px-3 py-1 font-mono text-[10px] tracking-wider text-[#e4d5b7] uppercase"
-                >
-                  {ambientPaused ? 'Play Motion' : 'Pause Motion'}
-                </button>
+                <div className="flex items-center gap-1.5">
+                  {onOpenAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        onOpenAdmin();
+                      }}
+                      className="flex cursor-pointer items-center gap-1 rounded-full border border-[#f0d48a]/30 px-2.5 py-1 font-mono text-[10px] tracking-wider text-[#f0d48a] uppercase"
+                    >
+                      <Shield className="h-3 w-3" />
+                      <span>Admin</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onToggleMotion}
+                    className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#f0d48a]/25 px-3 py-1 font-mono text-[10px] tracking-wider text-[#e4d5b7] uppercase"
+                  >
+                    {ambientPaused ? 'Play Motion' : 'Pause Motion'}
+                  </button>
+                </div>
               </div>
             </motion.nav>
           </>

@@ -244,7 +244,8 @@ export function subscribeToLiveRegistrations(onMutation: () => void): () => void
   const cleanups: (() => void)[] = [];
 
   if (isSupabaseConfigured && supabase) {
-    const channel = supabase
+    const client = supabase;
+    const channel = client
       .channel('mas-registrations-admin-live')
       .on(
         'postgres_changes',
@@ -260,7 +261,7 @@ export function subscribeToLiveRegistrations(onMutation: () => void): () => void
       .subscribe();
 
     cleanups.push(() => {
-      void supabase.removeChannel(channel);
+      void client.removeChannel(channel);
     });
   }
 

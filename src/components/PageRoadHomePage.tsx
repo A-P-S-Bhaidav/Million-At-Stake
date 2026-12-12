@@ -400,6 +400,7 @@ export default function PageRoadHomePage({
         ambientPaused={ambientPaused}
         onSelectSection={navigateToSection}
         onToggleMotion={() => setAmbientPaused((p) => !p)}
+        onOpenAdmin={onOpenAdmin}
       />
 
       {/* Discreet Right-Edge Road Milestone Dots on Large Screens */}

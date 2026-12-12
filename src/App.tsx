@@ -3,12 +3,24 @@ import { useViewportTier } from './hooks/useViewportTier.ts';
 import Mas3DScene, { type Mas3DSceneHandle } from './components/Mas3DScene.tsx';
 import GlassShatterTransition from './components/GlassShatterTransition.tsx';
 import PageRoadHomePage from './components/PageRoadHomePage.tsx';
+import AdminPortal from './components/admin/AdminPortal.tsx';
 
 import './styles/pageRoad.css';
 
 interface ShatterPayload {
   snapshotCanvas: HTMLCanvasElement;
   impactPoint: { x: number; y: number };
+}
+
+function isPathnameAdmin(): boolean {
+  if (typeof window === 'undefined') return false;
+  const clean = window.location.pathname.replace(/\/+$/, '');
+  return clean === '/admin';
+}
+
+function isDirectHomeRequested(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('view') === 'home';
 }
 
 export default function App() {
@@ -35,12 +47,35 @@ export default function App() {
     document.head.appendChild(shortcutIcon);
   }, []);
 
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(isPathnameAdmin);
+
   // Phases: 'landing' -> 'shattering' -> 'home'
-  const [phase, setPhase] = useState<'landing' | 'shattering' | 'home'>('landing');
+  const [phase, setPhase] = useState<'landing' | 'shattering' | 'home'>(() =>
+    isDirectHomeRequested() ? 'home' : 'landing'
+  );
   const [landingStabilized, setLandingStabilized] = useState(false);
   const [shatterPayload, setShatterPayload] = useState<ShatterPayload | null>(null);
 
   const landingSceneRef = useRef<Mas3DSceneHandle | null>(null);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setIsAdminRoute(isPathnameAdmin());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const openAdminPortal = useCallback(() => {
+    window.history.pushState({}, '', '/admin');
+    setIsAdminRoute(true);
+  }, []);
+
+  const closeAdminPortal = useCallback(() => {
+    window.history.pushState({}, '', '/');
+    setIsAdminRoute(false);
+    setPhase('home');
+  }, []);
 
   const handleLandingStabilized = useCallback(() => {
     setLandingStabilized(true);
@@ -73,11 +108,19 @@ export default function App() {
     setPhase('home');
   }, []);
 
+  if (isAdminRoute) {
+    return <AdminPortal onBackToSite={closeAdminPortal} />;
+  }
+
   return (
     <main className="relative h-[100dvh] w-full overflow-hidden bg-[#05060a]">
       {/* Mount Home Page ONLY once Landing unmounts into Shatter -> strictly ONE active 3D WebGL scene at all times (zero lag during Highlight animation!) */}
       {(phase === 'shattering' || phase === 'home') && (
-        <PageRoadHomePage metrics={metrics} isRevealed={phase === 'home'} />
+        <PageRoadHomePage
+          metrics={metrics}
+          isRevealed={phase === 'home'}
+          onOpenAdmin={openAdminPortal}
+        />
       )}
 
       {/* Step 1: Full 3D WebGL Multi-Step Landing Experience */}
