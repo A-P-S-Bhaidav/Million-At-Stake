@@ -83,7 +83,6 @@ export function renderHomeSectionContent({
   isSectionActive,
   ambientPaused,
   onNavigateToSection,
-  onOpenAdmin,
 }: {
   section: HomeSectionDef;
   metrics: ViewportMetrics;
@@ -91,7 +90,6 @@ export function renderHomeSectionContent({
   isSectionActive: boolean;
   ambientPaused: boolean;
   onNavigateToSection: (index: number) => void;
-  onOpenAdmin?: () => void;
 }) {
   switch (section.id) {
     case 'hero':
@@ -139,7 +137,6 @@ export function renderHomeSectionContent({
       return (
         <ContactSection
           onNavigateToRegister={() => onNavigateToSection(3)}
-          onOpenAdmin={onOpenAdmin}
         />
       );
 

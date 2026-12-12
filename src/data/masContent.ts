@@ -35,8 +35,8 @@ export interface MasFundedStartup {
 export interface MasCoordinator {
   id: string;
   name: string;
-  designation: string;
-  department: string;
+  email: string;
+  phone: string;
 }
 
 export interface MasPhotoItem {
@@ -50,7 +50,7 @@ export interface MasPhotoItem {
 }
 
 export const MAS_OVERVIEW = {
-  editionBadge: '10TH LANDMARK EDITION · GES 2027',
+  editionBadge: 'Global Entrepreneurship Summit 2027',
   headline: 'India’s Premier Campus Investment Arena at IIT Kharagpur',
   leadParagraph:
     'Million At Stake (MAS) is the flagship "Shark Tank"–style live pitching and capital-commitment arena hosted at IIT Kharagpur during the Global Entrepreneurship Summit. Entering its landmark 10th edition at GES 2027, MAS convenes high-conviction founders from across India on campus to pitch directly before an elite jury of active venture capitalists, institutional fund directors, and angel investors.',
@@ -288,26 +288,26 @@ export const MAS_COORDINATORS: MasCoordinator[] = [
   {
     id: 'rajveer',
     name: 'Rajveer',
-    designation: 'MAS Core Coordinator',
-    department: 'Entrepreneurship Cell, IIT Kharagpur',
+    email: 'rajveer.patel@ecell-iitkgp.co.in',
+    phone: '+91 95224 85603',
   },
   {
     id: 'palak',
     name: 'Palak',
-    designation: 'MAS Core Coordinator',
-    department: 'Entrepreneurship Cell, IIT Kharagpur',
+    email: 'palak.suthar@ecell-iitkgp.co.in',
+    phone: '+91 93064 69329',
   },
   {
     id: 'krishna',
     name: 'Krishna',
-    designation: 'MAS Core Coordinator',
-    department: 'Entrepreneurship Cell, IIT Kharagpur',
+    email: 'krishna.gadhave@ecell-iitkgp.co.in',
+    phone: '+91 88560 56633',
   },
   {
     id: 'ritesh',
     name: 'Ritesh',
-    designation: 'MAS Core Coordinator',
-    department: 'Entrepreneurship Cell, IIT Kharagpur',
+    email: 'ritesh.torne@ecell-iitkgp.co.in',
+    phone: '+91 86239 71477',
   },
 ];
 

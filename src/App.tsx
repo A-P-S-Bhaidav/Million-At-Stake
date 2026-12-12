@@ -66,11 +66,6 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const openAdminPortal = useCallback(() => {
-    window.history.pushState({}, '', '/admin');
-    setIsAdminRoute(true);
-  }, []);
-
   const closeAdminPortal = useCallback(() => {
     window.history.pushState({}, '', '/');
     setIsAdminRoute(false);
@@ -119,7 +114,6 @@ export default function App() {
         <PageRoadHomePage
           metrics={metrics}
           isRevealed={phase === 'home'}
-          onOpenAdmin={openAdminPortal}
         />
       )}
 
