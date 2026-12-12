@@ -1,40 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { Calendar, Radio, Trophy } from 'lucide-react';
 import type { ViewportMetrics } from '../hooks/useViewportTier.ts';
+import { MAS_TIMELINE_MILESTONES } from '../data/masContent.ts';
 
 interface SharkTimelineProps {
   metrics: ViewportMetrics;
   paused: boolean;
 }
 
-const TIMELINE_PHASES = [
-  { id: 1, code: '01', label: 'Timeline Phase 01' },
-  { id: 2, code: '02', label: 'Timeline Phase 02' },
-  { id: 3, code: '03', label: 'Timeline Phase 03' },
-  { id: 4, code: '04', label: 'Timeline Phase 04' },
-  { id: 5, code: '05', label: 'Timeline Phase 05' },
-];
+const NODE_US = [0.16, 0.5, 0.84];
+const PHASE_ICONS = [Calendar, Radio, Trophy];
 
-// Evaluates sinusoidal current curve in SVG coordinate space (1000 x 220)
+// Evaluates sinusoidal current curve in SVG coordinate space (1000 x 210)
 function evalCurrentWave(u: number): { x: number; y: number; angleDeg: number } {
   const clamped = Math.max(0.02, Math.min(0.98, u));
   const x = 60 + clamped * 880;
-  const wavePhase = clamped * Math.PI * 2.5;
-  const y = 110 + Math.sin(wavePhase) * 44;
-  // Derivative dy/dx for exact shark swimming heading
-  const dydx = (Math.cos(wavePhase) * 44 * (Math.PI * 2.5)) / 880;
+  const wavePhase = clamped * Math.PI * 2.2;
+  const y = 105 + Math.sin(wavePhase) * 42;
+  const dydx = (Math.cos(wavePhase) * 42 * (Math.PI * 2.2)) / 880;
   const angleDeg = (Math.atan2(dydx, 1) * 180) / Math.PI;
   return { x, y, angleDeg };
 }
 
-/**
- * Extraordinary Animated Shark-Driven MAS Timeline:
- * - Bioluminescent ocean current wave spanning edge-to-edge
- * - Detailed top/3D-shaded Great White Shark (pectoral side fins, dorsal fin, glowing eyes, undulating tail, wake trail)
- *   actively patrolling & darting between milestone nodes with sonar pulse shockwaves!
- */
 export default function SharkTimelineSection({ metrics, paused }: SharkTimelineProps) {
-  const [activePhase, setActivePhase] = useState(0); // 0..4
+  const [activePhase, setActivePhase] = useState(0); // 0..2
   const [lockedByUser, setLockedByUser] = useState(false);
 
   const sharkGroupRef = useRef<SVGGElement | null>(null);
@@ -44,39 +34,37 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
   const mobileSharkRef = useRef<HTMLDivElement | null>(null);
 
   const animStateRef = useRef({
-    u: 0.08,
-    targetU: 0.08,
+    u: NODE_US[0],
+    targetU: NODE_US[0],
     dir: 1,
     time: 0,
   });
 
-  const nodeUs = [0.08, 0.29, 0.5, 0.71, 0.92];
-
-  // Auto-advance patrol target when not manually locked by hover/click
   useEffect(() => {
     if (paused || lockedByUser) return;
     const timer = window.setInterval(() => {
-      setActivePhase((prev) => (prev + 1) % TIMELINE_PHASES.length);
-    }, 2800);
+      setActivePhase((prev) => (prev + 1) % MAS_TIMELINE_MILESTONES.length);
+    }, 3200);
     return () => window.clearInterval(timer);
   }, [paused, lockedByUser]);
 
   useEffect(() => {
-    animStateRef.current.targetU = nodeUs[activePhase];
+    animStateRef.current.targetU = NODE_US[activePhase];
   }, [activePhase]);
 
-  // Zero-lag 60-120fps direct SVG transform animation for the swimming Timeline Shark!
   useEffect(() => {
     let rafId: number | null = null;
     let lastNow = performance.now();
 
-    // Build smooth SVG wave path string once
     const samples = 80;
     let d = '';
     for (let i = 0; i <= samples; i++) {
       const u = i / samples;
       const pt = evalCurrentWave(u);
-      d += i === 0 ? `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}` : ` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+      d +=
+        i === 0
+          ? `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`
+          : ` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
     }
     if (progressGlowRef.current) {
       progressGlowRef.current.setAttribute('d', d);
@@ -95,8 +83,7 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
       if (Math.abs(diff) > 0.001) {
         st.dir = diff >= 0 ? 1 : -1;
       }
-      // Smooth spring-damped pursuit along the ocean current
-      const speed = Math.min(1, dt * 3.8);
+      const speed = Math.min(1, dt * 3.6);
       st.u += diff * speed;
 
       const pos = evalCurrentWave(st.u);
@@ -106,17 +93,22 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
       if (sharkGroupRef.current) {
         sharkGroupRef.current.setAttribute(
           'transform',
-          `translate(${pos.x.toFixed(2)}, ${pos.y.toFixed(2)}) rotate(${heading.toFixed(2)}) scale(1, ${flipY})`
+          `translate(${pos.x.toFixed(2)}, ${pos.y.toFixed(2)}) rotate(${heading.toFixed(
+            2
+          )}) scale(1, ${flipY})`
         );
       }
 
-      // Live sinusoidal shark caudal tail wag!
       if (tailPathRef.current) {
         const swimAmp = Math.abs(diff) > 0.02 ? 12 : 6.5;
         const wag = Math.sin(st.time * (Math.abs(diff) > 0.02 ? 15 : 8.5)) * swimAmp;
         tailPathRef.current.setAttribute(
           'd',
-          `M -22 0 Q -34 ${(wag * 0.45).toFixed(1)} -48 ${(wag - 11).toFixed(1)} L -40 ${wag.toFixed(1)} L -48 ${(wag + 11).toFixed(1)} Q -34 ${(wag * 0.45).toFixed(1)} -22 0 Z`
+          `M -22 0 Q -34 ${(wag * 0.45).toFixed(1)} -48 ${(wag - 11).toFixed(
+            1
+          )} L -40 ${wag.toFixed(1)} L -48 ${(wag + 11).toFixed(1)} Q -34 ${(
+            wag * 0.45
+          ).toFixed(1)} -22 0 Z`
         );
       }
 
@@ -145,7 +137,10 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
   const isMobile = metrics.tier === 'mobile';
 
   return (
-    <div className="flex h-full w-full flex-col justify-center px-3 pt-16 pb-6 sm:px-5 sm:pt-20 lg:px-7">
+    <div
+      data-mas-scrollable="true"
+      className="flex h-full w-full flex-col justify-center overflow-y-auto px-3 pt-16 pb-6 sm:px-5 sm:pt-20 lg:overflow-hidden lg:px-7"
+    >
       {/* Header Row */}
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2 sm:mb-4">
         <div>
@@ -155,7 +150,7 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
             </span>
             <span className="h-[1px] w-12 bg-gradient-to-r from-[#f0d48a] via-[#9eff1a] to-transparent" />
             <span className="font-mono text-[11px] tracking-[0.16em] text-[#9eff1a] uppercase">
-              Predator Current Track
+              GES 2027 · Official Schedule
             </span>
           </div>
           <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
@@ -163,11 +158,11 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
           </h2>
         </div>
 
-        {/* Interactive Phase Selector Pills */}
-        <div className="flex items-center gap-1.5">
-          {TIMELINE_PHASES.map((ph, idx) => (
+        {/* Interactive Date Selector Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {MAS_TIMELINE_MILESTONES.map((ms, idx) => (
             <button
-              key={ph.id}
+              key={ms.id}
               type="button"
               onClick={() => {
                 setLockedByUser(true);
@@ -178,33 +173,32 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
                 setActivePhase(idx);
               }}
               onMouseLeave={() => setLockedByUser(false)}
-              className={`cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[11px] transition-all ${
+              className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] transition-all ${
                 activePhase === idx
                   ? 'border-[#9eff1a] bg-[#9eff1a] font-semibold text-[#05060a] shadow-[0_0_16px_rgba(158,255,26,0.45)]'
                   : 'border-white/15 bg-white/[0.03] text-[#e4d5b7] hover:border-[#f0d48a]/45'
               }`}
             >
-              {ph.code}
+              {ms.date}
             </button>
           ))}
         </div>
       </div>
 
-      {/* DESKTOP & TABLET: Full-Bleed Animated Swimming Shark Sinusoidal Wave + 5 Interactive Milestone Vaults */}
+      {/* DESKTOP & TABLET: Swimming Shark Ocean Current + 3 Rich Official Milestone Vaults */}
       {!isMobile ? (
-        <div className="relative flex w-full flex-col gap-3">
-          {/* Interactive Ocean Current SVG Canvas with Live Swimming 3D-Shaded Great White Shark */}
-          <div className="relative h-36 w-full overflow-hidden rounded-2xl border border-[#f0d48a]/20 bg-gradient-to-b from-[#080c15]/90 via-[#060911]/95 to-[#080c15]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] lg:h-44">
+        <div className="relative flex w-full flex-col gap-3.5">
+          <div className="relative h-32 w-full overflow-hidden rounded-2xl border border-[#f0d48a]/20 bg-gradient-to-b from-[#080c15]/90 via-[#060911]/95 to-[#080c15]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] lg:h-40">
             <svg
-              viewBox="0 0 1000 220"
+              viewBox="0 0 1000 210"
               className="h-full w-full"
               preserveAspectRatio="none"
             >
               <defs>
                 <linearGradient id="mas-current-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#f0d48a" stopOpacity="0.3" />
-                  <stop offset="50%" stopColor="#9eff1a" stopOpacity="0.85" />
-                  <stop offset="100%" stopColor="#f0d48a" stopOpacity="0.3" />
+                  <stop offset="0%" stopColor="#f0d48a" stopOpacity="0.35" />
+                  <stop offset="50%" stopColor="#9eff1a" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#f0d48a" stopOpacity="0.35" />
                 </linearGradient>
                 <linearGradient id="mas-shark-body-grad" x1="100%" y1="0%" x2="0%" y2="0%">
                   <stop offset="0%" stopColor="#ffffff" />
@@ -220,8 +214,7 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
                 </filter>
               </defs>
 
-              {/* Background bathymetric sonar grid lines */}
-              {[45, 110, 175].map((gy) => (
+              {[45, 105, 165].map((gy) => (
                 <line
                   key={gy}
                   x1="0"
@@ -233,22 +226,22 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
                 />
               ))}
 
-              {/* Glowing Sinusoidal Ocean Current Path */}
               <path
                 ref={progressGlowRef}
                 fill="none"
                 stroke="url(#mas-current-grad)"
-                strokeWidth="3.5"
+                strokeWidth="3.8"
                 filter="url(#mas-shark-glow)"
               />
 
-              {/* Milestone Sonar Beacon Nodes along the Wave */}
-              {nodeUs.map((u, idx) => {
+              {/* 3 Official January Sonar Beacons */}
+              {NODE_US.map((u, idx) => {
                 const pt = evalCurrentWave(u);
                 const isAct = activePhase === idx;
+                const ms = MAS_TIMELINE_MILESTONES[idx];
                 return (
                   <g
-                    key={idx}
+                    key={ms.id}
                     className="cursor-pointer"
                     onClick={() => {
                       setLockedByUser(true);
@@ -264,39 +257,48 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
                       <circle
                         cx={pt.x}
                         cy={pt.y}
-                        r="24"
-                        fill="rgba(158, 255, 26, 0.12)"
+                        r="26"
+                        fill="rgba(158, 255, 26, 0.14)"
                         stroke="#9eff1a"
-                        strokeWidth="1.2"
+                        strokeWidth="1.4"
                         strokeDasharray="4 3"
                       />
                     )}
                     <circle
                       cx={pt.x}
                       cy={pt.y}
-                      r={isAct ? 11 : 8}
+                      r={isAct ? 12 : 9}
                       fill={isAct ? '#9eff1a' : '#090d16'}
                       stroke={isAct ? '#ffffff' : '#f0d48a'}
-                      strokeWidth="2"
+                      strokeWidth="2.2"
                     />
+                    <text
+                      x={pt.x}
+                      y={pt.y > 108 ? pt.y - 24 : pt.y + 32}
+                      textAnchor="middle"
+                      fill={isAct ? '#9eff1a' : '#e4d5b7'}
+                      fontSize="13"
+                      fontFamily="JetBrains Mono, monospace"
+                      fontWeight="600"
+                    >
+                      {ms.date.toUpperCase()}
+                    </text>
                   </g>
                 );
               })}
 
-              {/* Expanding Sonar Wake Ring around Swimming Shark */}
               <circle
                 ref={wakeRingRef}
-                cx="140"
-                cy="110"
+                cx="200"
+                cy="105"
                 r="20"
                 fill="none"
                 stroke="#9eff1a"
                 strokeWidth="1.5"
               />
 
-              {/* LIVE SWIMMING GREAT WHITE SHARK (Snout +X, Swept Side Pectoral Fins, Dorsal Ridge, Glowing Eyes, Undulating Caudal Tail!) */}
+              {/* Live Swimming Great White Shark */}
               <g ref={sharkGroupRef} filter="url(#mas-shark-glow)">
-                {/* Swept Left & Right Side Pectoral Fins */}
                 <path
                   d="M 4 -6 Q -6 -26 -18 -30 Q -12 -15 -8 -5 Z"
                   fill="#e4d5b7"
@@ -307,34 +309,25 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
                   fill="#e4d5b7"
                   opacity="0.92"
                 />
-                {/* Pelvic secondary fins */}
                 <path d="M -14 -4 L -22 -13 L -19 -3 Z" fill="#e4d5b7" opacity="0.75" />
                 <path d="M -14 4 L -22 13 L -19 3 Z" fill="#e4d5b7" opacity="0.75" />
-
-                {/* Live Articulated Caudal Tail Fin */}
                 <path
                   ref={tailPathRef}
                   d="M -22 0 L -46 -11 L -39 0 L -46 11 Z"
                   fill="#9eff1a"
                 />
-
-                {/* Hydrodynamic Fusiform Torpedo Body & Pointed Snout */}
                 <path
                   d="M 32 0 C 24 -9, 10 -12, -4 -10 C -14 -8, -22 -4, -25 0 C -22 4, -14 8, -4 10 C 10 12, 24 9, 32 0 Z"
                   fill="url(#mas-shark-body-grad)"
                   stroke="#ffffff"
                   strokeWidth="0.8"
                 />
-
-                {/* Sharp Dorsal Fin Ridge cutting the water along spine */}
                 <path
                   d="M 6 0 L -10 -4 L -15 0 L -10 4 Z"
                   fill="#05060a"
                   stroke="#9eff1a"
                   strokeWidth="1"
                 />
-
-                {/* Glowing Predator Eyes on both sides of snout */}
                 <circle cx="20" cy="-5.2" r="1.9" fill="#05060a" />
                 <circle cx="20.4" cy="-5.2" r="1.1" fill="#9eff1a" />
                 <circle cx="20" cy="5.2" r="1.9" fill="#05060a" />
@@ -343,13 +336,14 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
             </svg>
           </div>
 
-          {/* 5 Edge-to-Edge Milestone Cards Synchronized with the Swimming Shark */}
-          <div className="grid w-full grid-cols-5 gap-3 lg:gap-4">
-            {TIMELINE_PHASES.map((ph, idx) => {
+          {/* 3 Detailed Milestone Vault Cards */}
+          <div className="grid w-full grid-cols-3 gap-3.5 lg:gap-5">
+            {MAS_TIMELINE_MILESTONES.map((ms, idx) => {
               const isAct = activePhase === idx;
+              const Icon = PHASE_ICONS[idx % PHASE_ICONS.length];
               return (
                 <motion.div
-                  key={ph.id}
+                  key={ms.id}
                   onMouseEnter={() => {
                     setLockedByUser(true);
                     setActivePhase(idx);
@@ -364,53 +358,58 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
                     scale: isAct ? 1.015 : 1,
                   }}
                   transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-                  className={`relative flex min-h-[165px] cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-colors lg:min-h-[195px] lg:p-5 ${
+                  className={`relative flex min-h-[195px] cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-colors lg:min-h-[220px] lg:p-6 ${
                     isAct
-                      ? 'border-[#9eff1a]/80 bg-gradient-to-b from-[#111a14]/95 to-[#0a0e17]/95 shadow-[0_16px_40px_rgba(158,255,26,0.16)]'
-                      : 'border-[#e4d5b7]/15 bg-[#0a0e17]/80 hover:border-[#f0d48a]/40'
+                      ? 'border-[#9eff1a]/85 bg-gradient-to-b from-[#111b15]/95 to-[#090d16]/95 shadow-[0_18px_44px_rgba(158,255,26,0.18)]'
+                      : 'border-[#e4d5b7]/16 bg-[#0a0e17]/85 hover:border-[#f0d48a]/45'
                   }`}
                 >
-                  {/* Top Shark-Fin Corner Accent */}
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+                      className={`rounded-md px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase ${
                         isAct
                           ? 'bg-[#9eff1a] text-[#05060a]'
-                          : 'border border-[#f0d48a]/25 bg-[#f0d48a]/10 text-[#f0d48a]'
+                          : 'border border-[#f0d48a]/30 bg-[#f0d48a]/10 text-[#f0d48a]'
                       }`}
                     >
-                      {ph.code}
+                      {ms.statusTag}
                     </span>
                     <span
-                      className={`h-2 w-2 rounded-full ${
+                      className={`flex h-8 w-8 items-center justify-center rounded-xl border ${
                         isAct
-                          ? 'bg-[#9eff1a] shadow-[0_0_10px_#9eff1a]'
-                          : 'bg-white/20'
+                          ? 'border-[#9eff1a]/45 bg-[#9eff1a]/15 text-[#9eff1a]'
+                          : 'border-white/10 bg-white/[0.03] text-[#e4d5b7]'
                       }`}
-                    />
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
                   </div>
 
-                  <div>
-                    <p className="mb-3 font-mono text-xs tracking-wider text-[#e4d5b7] uppercase">
-                      {ph.label}
-                    </p>
-                    <div className="space-y-2" aria-hidden="true">
-                      <span className="block h-2 w-11/12 rounded-full bg-white/15" />
-                      <span className="block h-2 w-3/4 rounded-full bg-[#e4d5b7]/15" />
-                      <span className="block h-2 w-1/2 rounded-full bg-[#9eff1a]/20" />
+                  <div className="my-2">
+                    <div className="font-['Syne'] text-2xl font-extrabold text-[#f0d48a] lg:text-3xl">
+                      {ms.date}
                     </div>
+                    <h3 className="mt-1 font-sans text-base font-bold text-white lg:text-lg">
+                      {ms.title}
+                    </h3>
+                    <p className="font-mono text-[11px] text-[#9eff1a]/85">
+                      {ms.subtitle}
+                    </p>
                   </div>
+
+                  <p className="text-xs leading-relaxed text-white/72 lg:text-[13px]">
+                    {ms.description}
+                  </p>
                 </motion.div>
               );
             })}
           </div>
         </div>
       ) : (
-        /* MOBILE: Vertical Abyssal Current Rail with Live Vertical Swimming Shark */
-        <div className="relative flex w-full gap-3 pl-2">
-          {/* Vertical Glowing Current Spine + Swimming Shark */}
+        /* MOBILE: Vertical Abyssal Current Rail with Live Vertical Swimming Shark + 3 Detailed Milestone Cards */
+        <div className="relative flex w-full gap-3 pl-1">
           <div className="relative w-8 flex-shrink-0">
-            <div className="absolute top-3 bottom-3 left-1/2 w-[2px] -translate-x-1/2 bg-gradient-to-b from-[#f0d48a] via-[#9eff1a] to-[#f0d48a]" />
+            <div className="absolute top-4 bottom-4 left-1/2 w-[2px] -translate-x-1/2 bg-gradient-to-b from-[#f0d48a] via-[#9eff1a] to-[#f0d48a]" />
             <div
               ref={mobileSharkRef}
               className="absolute left-1/2 -ml-4 flex h-8 w-8 items-center justify-center transition-transform"
@@ -427,37 +426,43 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
             </div>
           </div>
 
-          {/* Stacked Mobile Milestone Cards */}
-          <div className="flex flex-1 flex-col gap-2">
-            {TIMELINE_PHASES.map((ph, idx) => {
+          <div className="flex flex-1 flex-col gap-2.5">
+            {MAS_TIMELINE_MILESTONES.map((ms, idx) => {
               const isAct = activePhase === idx;
               return (
                 <button
-                  key={ph.id}
+                  key={ms.id}
                   type="button"
                   onClick={() => {
                     setLockedByUser(true);
                     setActivePhase(idx);
                   }}
-                  className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                  className={`flex w-full flex-col gap-1.5 rounded-2xl border p-3.5 text-left transition-all ${
                     isAct
-                      ? 'border-[#9eff1a] bg-[#101914]/95 shadow-[0_0_20px_rgba(158,255,26,0.16)]'
-                      : 'border-white/12 bg-[#0a0e17]/80'
+                      ? 'border-[#9eff1a] bg-[#101914]/95 shadow-[0_0_22px_rgba(158,255,26,0.16)]'
+                      : 'border-white/12 bg-[#0a0e17]/85'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex w-full items-center justify-between">
+                    <span className="font-['Syne'] text-lg font-extrabold text-[#f0d48a]">
+                      {ms.date}
+                    </span>
                     <span
-                      className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${
-                        isAct ? 'bg-[#9eff1a] text-[#05060a]' : 'text-[#f0d48a]'
+                      className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold ${
+                        isAct
+                          ? 'bg-[#9eff1a] text-[#05060a]'
+                          : 'border border-white/15 text-[#e4d5b7]'
                       }`}
                     >
-                      {ph.code}
-                    </span>
-                    <span className="font-mono text-xs tracking-wider text-[#e4d5b7] uppercase">
-                      {ph.label}
+                      {ms.code}
                     </span>
                   </div>
-                  <span className="h-2 w-12 rounded-full bg-white/15" />
+                  <div className="font-sans text-sm font-bold text-white">
+                    {ms.title}
+                  </div>
+                  <p className="text-xs leading-relaxed text-white/70">
+                    {ms.description}
+                  </p>
                 </button>
               );
             })}
