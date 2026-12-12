@@ -25,7 +25,6 @@ function normalizeOptionalUrl(raw: string): string {
 }
 
 export default function RegistrationSection() {
-  // Single unified 10-question Startup Registration form
   const [email, setEmail] = useState('');
   const [startupName, setStartupName] = useState('');
   const [category, setCategory] = useState<string>('');
@@ -201,15 +200,15 @@ export default function RegistrationSection() {
     <div
       ref={scrollContainerRef}
       data-mas-scrollable="true"
-      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[56px] pb-2.5 sm:px-2.5 lg:px-3"
+      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[76px] pb-4 sm:px-2.5 sm:pt-[80px] lg:px-3 lg:pt-[84px]"
     >
       <div className="flex w-full flex-1 flex-col">
-        {/* Centered Header */}
-        <div className="mb-2 flex flex-col items-center text-center">
+        {/* Clear Centered Header with Breathing Space Below Navbar */}
+        <div className="mb-3.5 flex flex-col items-center text-center">
           <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Startup Registration
           </h2>
-          <p className="text-xs text-[#e4d5b7]/80">
+          <p className="mt-1 text-xs text-[#e4d5b7]/80 sm:text-sm">
             Application Deadline: 10th January · Fields marked with{' '}
             <span className="font-semibold text-[#9eff1a]">*</span> are required
           </p>
@@ -219,25 +218,25 @@ export default function RegistrationSection() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="flex w-full flex-1 flex-col justify-between gap-3 rounded-2xl border border-[#f0d48a]/25 bg-[#090d16]/95 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.6)] sm:p-5"
+            className="mx-auto flex w-full flex-1 flex-col justify-between gap-5 rounded-2xl border border-[#f0d48a]/22 bg-[#090d16]/95 p-5 shadow-[0_20px_50px_rgba(0,0,0,0.6)] sm:p-6 lg:px-10 lg:py-7"
           >
             {submitError && (
               <div
                 role="alert"
-                className="flex items-center gap-2.5 rounded-xl border border-red-400/50 bg-red-950/40 px-3.5 py-2 text-xs text-red-200"
+                className="flex items-center gap-2.5 rounded-xl border border-red-400/50 bg-red-950/40 px-4 py-2.5 text-xs text-red-200"
               >
                 <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
                 <span>{submitError}</span>
               </div>
             )}
 
-            {/* Responsive 12-Column Laptop Grid filling vertical height evenly */}
-            <div className="grid flex-1 content-around grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-12 lg:gap-4">
-              {/* 1. Email* */}
-              <div className="flex flex-col gap-1 lg:col-span-3">
+            {/* Clean, Spacious 2-Column Balanced Form Grid (Zero 4-column crowding) */}
+            <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2 lg:gap-x-10 lg:gap-y-5">
+              {/* Row 1, Col 1: Email* */}
+              <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="reg-email"
-                  className="font-sans text-xs font-semibold text-white"
+                  className="font-sans text-xs font-semibold tracking-wide text-white/95 sm:text-[13px]"
                 >
                   Email <span className="text-[#9eff1a]">*</span>
                 </label>
@@ -254,18 +253,18 @@ export default function RegistrationSection() {
                   }}
                   aria-invalid={Boolean(errors.email)}
                   placeholder="founder@yourstartup.com"
-                  className="rounded-xl border border-white/15 bg-[#050811] px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
+                  className="rounded-xl border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
                 />
                 {errors.email && (
-                  <p className="text-[11px] text-red-400">{errors.email}</p>
+                  <p className="text-xs text-red-400">{errors.email}</p>
                 )}
               </div>
 
-              {/* 2. Name of the Startup* */}
-              <div className="flex flex-col gap-1 lg:col-span-3">
+              {/* Row 1, Col 2: Name of the Startup* */}
+              <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="reg-startup-name"
-                  className="font-sans text-xs font-semibold text-white"
+                  className="font-sans text-xs font-semibold tracking-wide text-white/95 sm:text-[13px]"
                 >
                   Name of the Startup <span className="text-[#9eff1a]">*</span>
                 </label>
@@ -281,19 +280,19 @@ export default function RegistrationSection() {
                       setErrors((p) => ({ ...p, startupName: '' }));
                   }}
                   aria-invalid={Boolean(errors.startupName)}
-                  placeholder="Your Startup Name"
-                  className="rounded-xl border border-white/15 bg-[#050811] px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
+                  placeholder="Enter your startup name"
+                  className="rounded-xl border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
                 />
                 {errors.startupName && (
-                  <p className="text-[11px] text-red-400">{errors.startupName}</p>
+                  <p className="text-xs text-red-400">{errors.startupName}</p>
                 )}
               </div>
 
-              {/* 3. Which category applies best to your company?* */}
-              <div className="flex flex-col gap-1 lg:col-span-4">
+              {/* Row 2, Col 1: Category* */}
+              <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="reg-category"
-                  className="font-sans text-xs font-semibold text-white"
+                  className="font-sans text-xs font-semibold tracking-wide text-white/95 sm:text-[13px]"
                 >
                   Which category applies best to your company?{' '}
                   <span className="text-[#9eff1a]">*</span>
@@ -308,10 +307,10 @@ export default function RegistrationSection() {
                     if (errors.category) setErrors((p) => ({ ...p, category: '' }));
                   }}
                   aria-invalid={Boolean(errors.category)}
-                  className="rounded-xl border border-white/15 bg-[#050811] px-3 py-2 text-sm text-white outline-none transition-colors focus:border-[#9eff1a]"
+                  className="rounded-xl border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white outline-none transition-colors focus:border-[#9eff1a]"
                 >
                   <option value="" disabled>
-                    Select category...
+                    Select a category...
                   </option>
                   {STARTUP_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat} className="bg-[#080c15] text-white">
@@ -320,7 +319,7 @@ export default function RegistrationSection() {
                   ))}
                 </select>
                 {errors.category && (
-                  <p className="text-[11px] text-red-400">{errors.category}</p>
+                  <p className="text-xs text-red-400">{errors.category}</p>
                 )}
 
                 {category === 'Other' && (
@@ -336,20 +335,20 @@ export default function RegistrationSection() {
                         setErrors((p) => ({ ...p, otherCategoryText: '' }));
                     }}
                     aria-invalid={Boolean(errors.otherCategoryText)}
-                    placeholder="Specify your category..."
-                    className="mt-1 rounded-xl border border-[#f0d48a]/40 bg-[#050811] px-3 py-1.5 text-sm text-white placeholder-white/35 outline-none focus:border-[#9eff1a]"
+                    placeholder="Write your startup category..."
+                    className="mt-1.5 rounded-xl border border-[#f0d48a]/40 bg-[#050811] px-4 py-2 text-sm text-white placeholder-white/35 outline-none focus:border-[#9eff1a]"
                   />
                 )}
                 {errors.otherCategoryText && (
-                  <p className="text-[11px] text-red-400">{errors.otherCategoryText}</p>
+                  <p className="text-xs text-red-400">{errors.otherCategoryText}</p>
                 )}
               </div>
 
-              {/* 4. Founding Year* */}
-              <div className="flex flex-col gap-1 lg:col-span-2">
+              {/* Row 2, Col 2: Founding Year* */}
+              <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="reg-founding-year"
-                  className="font-sans text-xs font-semibold text-white"
+                  className="font-sans text-xs font-semibold tracking-wide text-white/95 sm:text-[13px]"
                 >
                   Founding Year <span className="text-[#9eff1a]">*</span>
                 </label>
@@ -369,28 +368,28 @@ export default function RegistrationSection() {
                   }}
                   aria-invalid={Boolean(errors.foundingYear)}
                   placeholder="e.g. 2024"
-                  className="rounded-xl border border-white/15 bg-[#050811] px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
+                  className="rounded-xl border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
                 />
                 {errors.foundingYear && (
-                  <p className="text-[11px] text-red-400">{errors.foundingYear}</p>
+                  <p className="text-xs text-red-400">{errors.foundingYear}</p>
                 )}
               </div>
 
-              {/* 5. Startup Summary* */}
-              <div className="flex flex-col gap-1 md:col-span-2 lg:col-span-6">
+              {/* Row 3, Full Width: Startup Summary* */}
+              <div className="flex flex-col gap-1.5 md:col-span-2">
                 <label
                   htmlFor="reg-summary"
-                  className="font-sans text-xs font-semibold text-white"
+                  className="font-sans text-xs font-semibold tracking-wide text-white/95 sm:text-[13px]"
                 >
                   Startup Summary <span className="text-[#9eff1a]">*</span>{' '}
                   <span className="font-normal text-[#e4d5b7]/65">
-                    — Let us know in brief what your startup is about, etc.
+                    (Let us know in brief what your startup is about, etc.)
                   </span>
                 </label>
                 <textarea
                   id="reg-summary"
                   name="startup_summary"
-                  rows={3}
+                  rows={2}
                   required
                   value={startupSummary}
                   onChange={(e) => {
@@ -399,38 +398,19 @@ export default function RegistrationSection() {
                       setErrors((p) => ({ ...p, startupSummary: '' }));
                   }}
                   aria-invalid={Boolean(errors.startupSummary)}
-                  placeholder="Brief overview of your startup, product, traction, and market..."
-                  className="rounded-xl border border-white/15 bg-[#050811] px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
+                  placeholder="Briefly describe your startup, problem solved, traction, and business model..."
+                  className="rounded-xl border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
                 />
                 {errors.startupSummary && (
-                  <p className="text-[11px] text-red-400">{errors.startupSummary}</p>
+                  <p className="text-xs text-red-400">{errors.startupSummary}</p>
                 )}
               </div>
 
-              {/* 6. Who are your competitor startups? */}
-              <div className="flex flex-col gap-1 lg:col-span-3">
-                <label
-                  htmlFor="reg-competitors"
-                  className="font-sans text-xs font-semibold text-white"
-                >
-                  Who are your competitor startups?
-                </label>
-                <input
-                  id="reg-competitors"
-                  name="competitors"
-                  type="text"
-                  value={competitors}
-                  onChange={(e) => setCompetitors(e.target.value)}
-                  placeholder="Optional"
-                  className="rounded-xl border border-white/15 bg-[#050811] px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
-                />
-              </div>
-
-              {/* 7. Previous Funding* */}
-              <div className="flex flex-col gap-1 lg:col-span-3">
+              {/* Row 4, Col 1: Previous Funding* */}
+              <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="reg-previous-funding"
-                  className="font-sans text-xs font-semibold text-white"
+                  className="font-sans text-xs font-semibold tracking-wide text-white/95 sm:text-[13px]"
                 >
                   Previous Funding <span className="text-[#9eff1a]">*</span>
                 </label>
@@ -447,18 +427,66 @@ export default function RegistrationSection() {
                   }}
                   aria-invalid={Boolean(errors.previousFunding)}
                   placeholder="e.g. Bootstrapped / ₹25 Lakhs Angel"
-                  className="rounded-xl border border-white/15 bg-[#050811] px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
+                  className="rounded-xl border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
                 />
                 {errors.previousFunding && (
-                  <p className="text-[11px] text-red-400">{errors.previousFunding}</p>
+                  <p className="text-xs text-red-400">{errors.previousFunding}</p>
                 )}
               </div>
 
-              {/* 8. Startup Website link */}
-              <div className="flex flex-col gap-1 lg:col-span-3">
+              {/* Row 4, Col 2: Competitor Startups */}
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="reg-competitors"
+                  className="font-sans text-xs font-semibold tracking-wide text-white/95 sm:text-[13px]"
+                >
+                  Who are your competitor startups?
+                </label>
+                <input
+                  id="reg-competitors"
+                  name="competitors"
+                  type="text"
+                  value={competitors}
+                  onChange={(e) => setCompetitors(e.target.value)}
+                  placeholder="Optional"
+                  className="rounded-xl border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
+                />
+              </div>
+
+              {/* Row 5, Col 1: Based Out Of* */}
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="reg-based-out-of"
+                  className="font-sans text-xs font-semibold tracking-wide text-white/95 sm:text-[13px]"
+                >
+                  What is your startup based out of?{' '}
+                  <span className="text-[#9eff1a]">*</span>
+                </label>
+                <input
+                  id="reg-based-out-of"
+                  name="based_out_of"
+                  type="text"
+                  required
+                  value={basedOutOf}
+                  onChange={(e) => {
+                    setBasedOutOf(e.target.value);
+                    if (errors.basedOutOf)
+                      setErrors((p) => ({ ...p, basedOutOf: '' }));
+                  }}
+                  aria-invalid={Boolean(errors.basedOutOf)}
+                  placeholder="e.g. Bengaluru, Karnataka"
+                  className="rounded-xl border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
+                />
+                {errors.basedOutOf && (
+                  <p className="text-xs text-red-400">{errors.basedOutOf}</p>
+                )}
+              </div>
+
+              {/* Row 5, Col 2: Startup Website link */}
+              <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="reg-website"
-                  className="font-sans text-xs font-semibold text-white"
+                  className="font-sans text-xs font-semibold tracking-wide text-white/95 sm:text-[13px]"
                 >
                   Startup Website link
                 </label>
@@ -474,17 +502,17 @@ export default function RegistrationSection() {
                   }}
                   aria-invalid={Boolean(errors.websiteLink)}
                   placeholder="https://yourstartup.com (Optional)"
-                  className="rounded-xl border border-white/15 bg-[#050811] px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
+                  className="rounded-xl border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
                 />
                 {errors.websiteLink && (
-                  <p className="text-[11px] text-red-400">{errors.websiteLink}</p>
+                  <p className="text-xs text-red-400">{errors.websiteLink}</p>
                 )}
               </div>
 
-              {/* 9. Upload your pitch deck here* */}
-              <div className="flex flex-col gap-1.5 rounded-xl border border-[#f0d48a]/25 bg-[#060912] p-3 md:col-span-2 lg:col-span-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-sans text-xs font-semibold text-white">
+              {/* Row 6, Full Width: Upload your pitch deck here* */}
+              <div className="flex flex-col gap-2.5 rounded-xl border border-[#f0d48a]/22 bg-[#060912] p-4 md:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-sans text-xs font-semibold tracking-wide text-white/95 sm:text-[13px]">
                     Upload your pitch deck here{' '}
                     <span className="text-[#9eff1a]">*</span>
                   </span>
@@ -492,7 +520,7 @@ export default function RegistrationSection() {
                   <div
                     role="group"
                     aria-label="Pitch deck submission method"
-                    className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#090e1a] p-0.5"
+                    className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#090e1a] p-1"
                   >
                     <button
                       type="button"
@@ -500,14 +528,14 @@ export default function RegistrationSection() {
                         setPitchDeckType('drive_link');
                         setErrors((p) => ({ ...p, pitchDeck: '' }));
                       }}
-                      className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-sans text-xs transition-all ${
+                      className={`flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 font-sans text-xs transition-all ${
                         pitchDeckType === 'drive_link'
                           ? 'bg-[#9eff1a] font-semibold text-[#05060a]'
                           : 'text-[#e4d5b7] hover:text-white'
                       }`}
                     >
                       <Link2 className="h-3.5 w-3.5" />
-                      <span>Drive Link</span>
+                      <span>Google Drive Link</span>
                     </button>
                     <button
                       type="button"
@@ -515,7 +543,7 @@ export default function RegistrationSection() {
                         setPitchDeckType('file_upload');
                         setErrors((p) => ({ ...p, pitchDeck: '' }));
                       }}
-                      className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-sans text-xs transition-all ${
+                      className={`flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 font-sans text-xs transition-all ${
                         pitchDeckType === 'file_upload'
                           ? 'bg-[#9eff1a] font-semibold text-[#05060a]'
                           : 'text-[#e4d5b7] hover:text-white'
@@ -540,8 +568,8 @@ export default function RegistrationSection() {
                         setErrors((p) => ({ ...p, pitchDeck: '' }));
                     }}
                     aria-invalid={Boolean(errors.pitchDeck)}
-                    placeholder="https://drive.google.com/file/d/... (Enable view access)"
-                    className="rounded-xl border border-white/15 bg-[#050811] px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
+                    placeholder="https://drive.google.com/file/d/... (Make sure view access is enabled)"
+                    className="rounded-xl border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
                   />
                 ) : (
                   <div>
@@ -559,67 +587,38 @@ export default function RegistrationSection() {
                       }}
                       className="hidden"
                     />
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-[#f0d48a]/40 bg-[#050811] px-3 py-2">
-                      <span className="truncate text-xs text-[#e4d5b7]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-[#f0d48a]/40 bg-[#050811] px-4 py-2.5">
+                      <span className="truncate text-xs text-[#e4d5b7] sm:text-sm">
                         {pitchDeckFile
                           ? `${pitchDeckFile.name} (${(
                               pitchDeckFile.size /
                               (1024 * 1024)
                             ).toFixed(2)} MB)`
-                          : 'PDF, PPT, PPTX, or DOCX (Max 25 MB)'}
+                          : 'Upload PDF, PPT, PPTX, or DOCX (Max 25 MB)'}
                       </span>
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="cursor-pointer rounded-lg border border-[#9eff1a]/50 bg-[#9eff1a]/15 px-3 py-1 font-sans text-xs font-semibold text-[#9eff1a] transition-colors hover:bg-[#9eff1a] hover:text-[#05060a]"
+                        className="cursor-pointer rounded-lg border border-[#9eff1a]/50 bg-[#9eff1a]/15 px-3.5 py-1.5 font-sans text-xs font-semibold text-[#9eff1a] transition-colors hover:bg-[#9eff1a] hover:text-[#05060a]"
                       >
-                        {pitchDeckFile ? 'Change File' : 'Choose File'}
+                        {pitchDeckFile ? 'Change Document' : 'Choose Document'}
                       </button>
                     </div>
                   </div>
                 )}
 
                 {errors.pitchDeck && (
-                  <p className="text-[11px] text-red-400">{errors.pitchDeck}</p>
-                )}
-              </div>
-
-              {/* 10. What is your startup based out of?* */}
-              <div className="flex flex-col gap-1 lg:col-span-3">
-                <label
-                  htmlFor="reg-based-out-of"
-                  className="font-sans text-xs font-semibold text-white"
-                >
-                  What is your startup based out of?{' '}
-                  <span className="text-[#9eff1a]">*</span>
-                </label>
-                <input
-                  id="reg-based-out-of"
-                  name="based_out_of"
-                  type="text"
-                  required
-                  value={basedOutOf}
-                  onChange={(e) => {
-                    setBasedOutOf(e.target.value);
-                    if (errors.basedOutOf)
-                      setErrors((p) => ({ ...p, basedOutOf: '' }));
-                  }}
-                  aria-invalid={Boolean(errors.basedOutOf)}
-                  placeholder="e.g. Bengaluru / Delhi / Mumbai"
-                  className="rounded-xl border border-white/15 bg-[#050811] px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-[#9eff1a]"
-                />
-                {errors.basedOutOf && (
-                  <p className="text-[11px] text-red-400">{errors.basedOutOf}</p>
+                  <p className="text-xs text-red-400">{errors.pitchDeck}</p>
                 )}
               </div>
             </div>
 
             {/* Centered Submit Button */}
-            <div className="flex items-center justify-center border-t border-white/10 pt-3">
+            <div className="flex items-center justify-center border-t border-white/10 pt-4">
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#9eff1a] px-7 py-2.5 font-sans text-sm font-bold text-[#05060a] shadow-[0_0_25px_rgba(158,255,26,0.35)] transition-all hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#9eff1a] px-8 py-3 font-sans text-sm font-bold text-[#05060a] shadow-[0_0_25px_rgba(158,255,26,0.35)] transition-all hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>
@@ -637,7 +636,7 @@ export default function RegistrationSection() {
           </form>
         ) : (
           /* Submission Confirmation */
-          <div className="mx-auto my-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-2xl border border-[#9eff1a]/50 bg-[#091210]/95 p-6 text-center shadow-[0_20px_60px_rgba(158,255,26,0.14)]">
+          <div className="mx-auto my-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-2xl border border-[#9eff1a]/50 bg-[#091210]/95 p-7 text-center shadow-[0_20px_60px_rgba(158,255,26,0.14)]">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#9eff1a]/20 text-[#9eff1a]">
               <CheckCircle2 className="h-6 w-6" />
             </span>

@@ -19,11 +19,11 @@ export default function ContactSection({
   return (
     <div
       data-mas-scrollable="true"
-      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[56px] pb-2.5 sm:px-2.5 lg:px-3"
+      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[76px] pb-2.5 sm:px-2.5 sm:pt-[80px] lg:px-3 lg:pt-[84px]"
     >
       <div className="flex w-full flex-1 flex-col">
         {/* Centered Header */}
-        <div className="mb-2 flex flex-col items-center text-center">
+        <div className="mb-3 flex flex-col items-center text-center">
           <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Contact Us
           </h2>
@@ -148,18 +148,6 @@ export default function ContactSection({
             )}
           </div>
         </div>
-
-        {/* Centered Footer */}
-        <footer className="mt-2.5 flex flex-wrap items-center justify-center gap-2.5 rounded-xl border border-[#f0d48a]/18 bg-[#070a12]/90 px-4 py-1.5 text-center">
-          <img
-            src="/mas-logo.png"
-            alt="Million At Stake"
-            className="h-5 w-auto object-contain"
-          />
-          <span className="text-xs text-[#e4d5b7]/75">
-            © Global Entrepreneurship Summit 2027 · Entrepreneurship Cell, IIT Kharagpur
-          </span>
-        </footer>
       </div>
     </div>
   );

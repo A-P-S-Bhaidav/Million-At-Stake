@@ -138,11 +138,11 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
   return (
     <div
       data-mas-scrollable="true"
-      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[56px] pb-2.5 sm:px-2.5 lg:px-3"
+      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[76px] pb-2.5 sm:px-2.5 sm:pt-[80px] lg:px-3 lg:pt-[84px]"
     >
       <div className="flex w-full flex-1 flex-col">
         {/* Centered Header + Date Selector Pills */}
-        <div className="mb-2 flex flex-col items-center gap-1.5 text-center">
+        <div className="mb-3 flex flex-col items-center gap-2 text-center">
           <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             MAS Timeline
           </h2>
