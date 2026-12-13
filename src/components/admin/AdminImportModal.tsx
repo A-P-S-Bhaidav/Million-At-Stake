@@ -1,14 +1,4 @@
 import React, { useState, useRef } from 'react';
-import {
-  X,
-  FileSpreadsheet,
-  Link2,
-  Download,
-  CheckCircle2,
-  AlertTriangle,
-  Loader2,
-  Upload,
-} from 'lucide-react';
 import { CANONICAL_SHOWCASE_COLUMNS } from '../../types/registration.ts';
 import {
   parseAndValidateUploadedFile,
@@ -110,72 +100,37 @@ export default function AdminImportModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Bulk Import Startup Data"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#05060a]/90 p-3 backdrop-blur-md sm:p-6"
+      aria-label="Import registrations"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
     >
-      <div className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#f0d48a]/35 bg-[#090d16] text-white shadow-[0_30px_90px_rgba(0,0,0,0.9)]">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0a0c10] text-white shadow-2xl"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
           <div>
-            <p className="font-mono text-[10px] tracking-[0.18em] text-[#9eff1a] uppercase">
-              STRICT SCHEMA BULK INGESTION
-            </p>
-            <h2 className="font-['Syne'] text-lg font-extrabold text-white sm:text-xl">
-              Add Data via Google Sheet, CSV, or XLSX
+            <h2 className="text-base font-semibold tracking-[-0.01em] text-white">
+              Import Registrations
             </h2>
+            <p className="mt-0.5 text-xs text-zinc-400">
+              Columns must match the 10 table headers in exact name and order.
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close import modal"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white hover:border-[#9eff1a] hover:text-[#9eff1a]"
+            className="cursor-pointer rounded-md border border-white/10 px-2.5 py-1 text-xs text-zinc-400 hover:border-white/25 hover:text-white"
           >
-            <X className="h-4 w-4" />
+            Close
           </button>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          {/* Required Exact 10 Column Specification */}
-          <div className="rounded-xl border border-[#f0d48a]/25 bg-[#050811] p-3.5">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold tracking-wider text-[#f0d48a] uppercase">
-                Required Exact Column Format (Must Match Showcasing Table 1:1)
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => downloadShowcaseTemplate('csv')}
-                  className="flex cursor-pointer items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[10px] text-[#e4d5b7] hover:border-[#9eff1a] hover:text-white"
-                >
-                  <Download className="h-3 w-3" />
-                  <span>Template .CSV</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => downloadShowcaseTemplate('xlsx')}
-                  className="flex cursor-pointer items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[10px] text-[#e4d5b7] hover:border-[#9eff1a] hover:text-white"
-                >
-                  <Download className="h-3 w-3" />
-                  <span>Template .XLSX</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {CANONICAL_SHOWCASE_COLUMNS.map((col, idx) => (
-                <span
-                  key={col}
-                  className="rounded-md border border-white/10 bg-[#0b101d] px-2 py-0.5 font-mono text-[10px] text-white/90"
-                >
-                  <strong className="text-[#9eff1a]">{idx + 1}.</strong> {col}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Mode Tabs */}
-          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#060911] p-1">
+        {/* Body */}
+        <div className="mas-thin-scroll flex-1 space-y-4 overflow-y-auto p-5">
+          {/* Source Switcher */}
+          <div className="flex rounded-lg border border-white/10 bg-[#06070a] p-0.5">
             <button
               type="button"
               onClick={() => {
@@ -183,14 +138,13 @@ export default function AdminImportModal({
                 setValidation(null);
                 setCommitError(null);
               }}
-              className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg py-2 font-mono text-xs transition-all ${
+              className={`flex-1 cursor-pointer rounded-md py-1.5 text-xs transition-colors ${
                 mode === 'file'
-                  ? 'bg-[#9eff1a] font-bold text-[#05060a]'
-                  : 'text-[#e4d5b7] hover:text-white'
+                  ? 'bg-white font-semibold text-[#05060a]'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
-              <FileSpreadsheet className="h-4 w-4" />
-              <span>Upload CSV / XLSX File</span>
+              CSV or Excel (.xlsx)
             </button>
             <button
               type="button"
@@ -199,20 +153,18 @@ export default function AdminImportModal({
                 setValidation(null);
                 setCommitError(null);
               }}
-              className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg py-2 font-mono text-xs transition-all ${
+              className={`flex-1 cursor-pointer rounded-md py-1.5 text-xs transition-colors ${
                 mode === 'gsheet'
-                  ? 'bg-[#9eff1a] font-bold text-[#05060a]'
-                  : 'text-[#e4d5b7] hover:text-white'
+                  ? 'bg-white font-semibold text-[#05060a]'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
-              <Link2 className="h-4 w-4" />
-              <span>Google Sheet Link</span>
+              Google Sheet URL
             </button>
           </div>
 
-          {/* File Upload Input OR Google Sheet URL Form */}
           {mode === 'file' ? (
-            <div className="rounded-xl border border-dashed border-[#f0d48a]/40 bg-[#050811] p-5 text-center">
+            <div className="rounded-lg border border-dashed border-white/15 bg-[#06070a] p-5 text-center">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -220,31 +172,29 @@ export default function AdminImportModal({
                 onChange={handleFilePicked}
                 className="hidden"
               />
-              <Upload className="mx-auto mb-2 h-7 w-7 text-[#9eff1a]" />
-              <p className="text-sm font-semibold text-white">
+              <p className="text-sm font-medium text-white">
                 {selectedFileName
-                  ? `Selected: ${selectedFileName}`
-                  : 'Select a .CSV or .XLSX spreadsheet to verify column format'}
+                  ? selectedFileName
+                  : 'Choose a .csv or .xlsx spreadsheet'}
               </p>
-              <p className="mt-1 text-xs text-[#e4d5b7]/70">
-                Rows will only be unlocked for database insertion if all 10 column
-                headers match the showcasing table in exact name and order.
+              <p className="mt-1 text-xs text-zinc-500">
+                Data is validated against all 10 required columns before insertion.
               </p>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-3 cursor-pointer rounded-xl border border-[#9eff1a] bg-[#9eff1a]/15 px-4 py-2 font-mono text-xs font-semibold text-[#9eff1a] transition-colors hover:bg-[#9eff1a] hover:text-[#05060a]"
+                className="mt-3 cursor-pointer rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:border-white/35"
               >
-                {selectedFileName ? 'Choose Another File' : 'Browse CSV / XLSX'}
+                {selectedFileName ? 'Replace File' : 'Browse File'}
               </button>
             </div>
           ) : (
-            <form onSubmit={handleValidateGoogleSheet} className="space-y-2.5">
+            <form onSubmit={handleValidateGoogleSheet} className="space-y-2">
               <label
                 htmlFor="gsheet-url-input"
-                className="block font-mono text-xs text-[#e4d5b7]"
+                className="block text-xs font-medium text-zinc-300"
               >
-                Paste Shareable Google Sheet URL (&quot;Anyone with the link → Viewer&quot;)
+                Google Sheet URL (set sharing to &ldquo;Anyone with the link — Viewer&rdquo;)
               </label>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <input
@@ -253,53 +203,72 @@ export default function AdminImportModal({
                   required
                   value={sheetUrl}
                   onChange={(e) => setSheetUrl(e.target.value)}
-                  placeholder="https://docs.google.com/spreadsheets/d/1AbC.../edit#gid=0"
-                  className="flex-1 rounded-xl border border-white/15 bg-[#050811] px-3.5 py-2.5 text-sm text-white placeholder-white/30 outline-none focus:border-[#9eff1a]"
+                  placeholder="https://docs.google.com/spreadsheets/d/..."
+                  className="flex-1 rounded-lg border border-white/10 bg-[#06070a] px-3 py-2 text-sm text-white placeholder-zinc-600 outline-none focus:border-white/35"
                 />
                 <button
                   type="submit"
                   disabled={isValidating}
-                  className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#f0d48a] px-4 py-2.5 font-mono text-xs font-bold text-[#05060a] uppercase hover:bg-white disabled:opacity-60"
+                  className="cursor-pointer rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-xs font-medium text-white hover:bg-white/10 disabled:opacity-50"
                 >
-                  {isValidating ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      <span>Checking...</span>
-                    </>
-                  ) : (
-                    <span>Verify Sheet Columns</span>
-                  )}
+                  {isValidating ? 'Checking...' : 'Validate Sheet'}
                 </button>
               </div>
             </form>
           )}
 
-          {isValidating && (
-            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#050811] p-3 text-xs text-[#e4d5b7]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#9eff1a]" />
-              <span>Validating spreadsheet column headers and row cells...</span>
+          {/* Required Column Specification & Template Downloads */}
+          <div className="rounded-lg border border-white/[0.08] bg-[#06070a] p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-medium text-zinc-300">
+                Required Column Order (10 columns)
+              </span>
+              <div className="flex items-center gap-3 text-xs">
+                <button
+                  type="button"
+                  onClick={() => downloadShowcaseTemplate('csv')}
+                  className="cursor-pointer text-zinc-400 underline-offset-4 hover:text-white hover:underline"
+                >
+                  Download CSV template
+                </button>
+                <button
+                  type="button"
+                  onClick={() => downloadShowcaseTemplate('xlsx')}
+                  className="cursor-pointer text-zinc-400 underline-offset-4 hover:text-white hover:underline"
+                >
+                  Download XLSX template
+                </button>
+              </div>
             </div>
+            <p className="mt-2 font-mono text-[11px] leading-relaxed text-zinc-500">
+              {CANONICAL_SHOWCASE_COLUMNS.join('  |  ')}
+            </p>
+          </div>
+
+          {isValidating && (
+            <p className="text-xs text-zinc-400">
+              Validating column headers and row entries...
+            </p>
           )}
 
-          {/* Validation Outcome */}
+          {/* Validation Output */}
           {validation && !isValidating && (
             <div className="space-y-3">
               {validation.columnMismatchMessage && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-400/50 bg-red-950/40 p-4 text-xs text-red-100"
+                  className="rounded-lg border border-red-500/35 bg-red-950/30 p-3.5 text-xs text-red-200"
                 >
-                  <div className="flex items-center gap-2 font-semibold text-red-300">
-                    <AlertTriangle className="h-4 w-4 shrink-0" />
-                    <span>Column Format Mismatch — Data Blocked</span>
-                  </div>
-                  <p className="mt-1.5 leading-relaxed">
+                  <p className="font-medium text-red-300">
+                    Column mismatch — import blocked
+                  </p>
+                  <p className="mt-1 leading-relaxed">
                     {validation.columnMismatchMessage}
                   </p>
                   {validation.detectedColumns.length > 0 && (
-                    <p className="mt-2 font-mono text-[11px] text-red-200/85">
-                      Detected ({validation.detectedColumns.length}): [
-                      {validation.detectedColumns.join(' | ')}]
+                    <p className="mt-2 font-mono text-[11px] text-red-200/75">
+                      Found ({validation.detectedColumns.length}):{' '}
+                      {validation.detectedColumns.join(' | ')}
                     </p>
                   )}
                 </div>
@@ -308,15 +277,12 @@ export default function AdminImportModal({
               {validation.rowErrors.length > 0 && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-amber-400/50 bg-amber-950/35 p-4 text-xs text-amber-100"
+                  className="rounded-lg border border-amber-500/35 bg-amber-950/25 p-3.5 text-xs text-amber-200"
                 >
-                  <div className="flex items-center gap-2 font-semibold text-amber-300">
-                    <AlertTriangle className="h-4 w-4 shrink-0" />
-                    <span>
-                      Row Validation Issues ({validation.rowErrors.length})
-                    </span>
-                  </div>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                  <p className="font-medium text-amber-300">
+                    Row validation errors ({validation.rowErrors.length})
+                  </p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-4">
                     {validation.rowErrors.slice(0, 6).map((err) => (
                       <li key={err}>{err}</li>
                     ))}
@@ -325,35 +291,33 @@ export default function AdminImportModal({
               )}
 
               {validation.valid && (
-                <div className="rounded-xl border border-[#9eff1a]/50 bg-[#0b1913] p-4 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-[#9eff1a]">
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>
-                      Exact 10-Column Format Verified —{' '}
-                      {validation.parsedRows.length} Startup Record
-                      {validation.parsedRows.length === 1 ? '' : 's'} Ready
-                    </span>
-                  </div>
-                  <div className="mt-2.5 max-h-36 overflow-x-auto overflow-y-auto rounded-lg border border-white/10 bg-[#05080f]">
-                    <table className="w-full text-left font-mono text-[11px]">
-                      <thead className="border-b border-white/10 bg-white/5 text-[#f0d48a]">
+                <div className="rounded-lg border border-[#9eff1a]/30 bg-[#9eff1a]/[0.04] p-3.5 text-xs">
+                  <p className="font-medium text-[#9eff1a]">
+                    Schema verified — {validation.parsedRows.length} row
+                    {validation.parsedRows.length === 1 ? '' : 's'} ready to import
+                  </p>
+                  <div className="mas-thin-scroll mt-2.5 max-h-36 overflow-auto rounded border border-white/[0.08] bg-[#06070a]">
+                    <table className="w-full text-left text-[11px]">
+                      <thead className="border-b border-white/[0.08] bg-[#0a0c10] text-zinc-400">
                         <tr>
-                          <th className="px-2.5 py-1.5">Startup</th>
-                          <th className="px-2.5 py-1.5">Email</th>
-                          <th className="px-2.5 py-1.5">Category</th>
-                          <th className="px-2.5 py-1.5">Year</th>
-                          <th className="px-2.5 py-1.5">Based Out Of</th>
+                          <th className="px-2.5 py-1.5 font-medium">Startup</th>
+                          <th className="px-2.5 py-1.5 font-medium">Email</th>
+                          <th className="px-2.5 py-1.5 font-medium">Category</th>
+                          <th className="px-2.5 py-1.5 font-medium">Year</th>
+                          <th className="px-2.5 py-1.5 font-medium">Location</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/5 text-white/85">
+                      <tbody className="divide-y divide-white/[0.06] text-zinc-300">
                         {validation.parsedRows.slice(0, 8).map((row, idx) => (
                           <tr key={`${row.email}-${idx}`}>
-                            <td className="px-2.5 py-1.5 font-semibold">
+                            <td className="px-2.5 py-1.5 font-medium text-white">
                               {row.startup_name}
                             </td>
                             <td className="px-2.5 py-1.5">{row.email}</td>
                             <td className="px-2.5 py-1.5">{row.category}</td>
-                            <td className="px-2.5 py-1.5">{row.founding_year}</td>
+                            <td className="px-2.5 py-1.5 tabular-nums">
+                              {row.founding_year}
+                            </td>
                             <td className="px-2.5 py-1.5">{row.based_out_of}</td>
                           </tr>
                         ))}
@@ -368,7 +332,7 @@ export default function AdminImportModal({
           {commitError && (
             <div
               role="alert"
-              className="rounded-xl border border-red-400/50 bg-red-950/40 px-3.5 py-2.5 text-xs text-red-200"
+              className="rounded-lg border border-red-500/35 bg-red-950/30 px-3.5 py-2.5 text-xs text-red-200"
             >
               {commitError}
             </div>
@@ -376,11 +340,11 @@ export default function AdminImportModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2.5 border-t border-white/10 px-5 py-3.5">
+        <div className="flex items-center justify-end gap-2.5 border-t border-white/[0.08] bg-[#08090d] px-5 py-3">
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl border border-white/15 px-4 py-2 font-mono text-xs text-[#e4d5b7] hover:text-white"
+            className="cursor-pointer rounded-lg border border-white/10 px-3.5 py-1.5 text-xs text-zinc-400 hover:text-white"
           >
             Cancel
           </button>
@@ -388,19 +352,11 @@ export default function AdminImportModal({
             type="button"
             disabled={!validation?.valid || isCommitting}
             onClick={handleCommitRows}
-            className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#9eff1a] px-5 py-2 font-mono text-xs font-bold tracking-wider text-[#05060a] uppercase shadow-[0_0_20px_rgba(158,255,26,0.3)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="cursor-pointer rounded-lg bg-[#9eff1a] px-4 py-1.5 text-xs font-semibold text-[#05060a] transition-colors hover:bg-[#b5ff4d] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isCommitting ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Adding to Database...</span>
-              </>
-            ) : (
-              <span>
-                Add {validation?.valid ? validation.parsedRows.length : 0} Rows to
-                Database
-              </span>
-            )}
+            {isCommitting
+              ? 'Importing...'
+              : `Import ${validation?.valid ? validation.parsedRows.length : 0} Rows`}
           </button>
         </div>
       </div>
