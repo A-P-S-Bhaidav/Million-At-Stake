@@ -1,6 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Sparkles } from 'lucide-react';
 
 export interface NavSectionItem {
   index: number;
@@ -11,7 +10,7 @@ export interface NavSectionItem {
 }
 
 interface NavbarProps {
-  navItems: NavSectionItem[]; // Excludes Hero
+  navItems: NavSectionItem[];
   activeIndex: number;
   onSelectSection: (index: number) => void;
 }
@@ -22,128 +21,75 @@ export default function Navbar({
   onSelectSection,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const navBarRef = useRef<HTMLDivElement | null>(null);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = navBarRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
-  };
-
   const activeItem = navItems.find((item) => item.index === activeIndex);
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-2 pt-1.5 sm:px-2.5 lg:px-3">
-        <div
-          ref={navBarRef}
-          onMouseMove={handleMouseMove}
-          className="group pointer-events-auto relative flex w-full items-center justify-between overflow-hidden rounded-xl border border-[#f0d48a]/20 bg-[#070a12]/88 px-3 py-1.5 shadow-[0_10px_32px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl transition-colors duration-300 hover:border-[#9eff1a]/35 sm:px-3.5"
-        >
-          {/* Radial Cursor Spotlight Glow */}
-          <div
-            className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-            style={{
-              background:
-                'radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(158, 255, 26, 0.12), rgba(240, 212, 138, 0.05) 45%, transparent 75%)',
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Top metallic energy hairline */}
-          <div
-            className="pointer-events-none absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#f0d48a]/45 to-transparent"
-            aria-hidden="true"
-          />
-
-          {/* Left Brand: Million At Stake Logo (returns to Hero) */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-2.5 sm:px-5 lg:px-6">
+        <div className="pointer-events-auto flex h-13 w-full items-center justify-between rounded-xl border border-white/[0.08] bg-[#08090d]/90 px-3.5 backdrop-blur-xl sm:px-4">
+          {/* Brand Logo */}
           <button
             type="button"
             onClick={() => {
               setMobileOpen(false);
               onSelectSection(0);
             }}
-            className="relative z-10 flex cursor-pointer items-center gap-2 rounded-xl px-1 py-0.5 transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+            className="flex cursor-pointer items-center py-1 transition-opacity hover:opacity-85"
             title="Million At Stake"
           >
             <img
               src="/mas-logo.png"
               alt="Million At Stake"
-              className="h-7 w-auto object-contain drop-shadow-[0_0_14px_rgba(158,255,26,0.28)] sm:h-8"
+              className="h-7 w-auto object-contain sm:h-7.5"
             />
           </button>
 
-          {/* Desktop / Laptop Centered Inline Liquid-Pill Navigation */}
+          {/* Desktop Center Navigation */}
           <nav
             aria-label="Primary Navigation"
-            className="relative z-10 hidden items-center gap-1 rounded-full border border-white/[0.07] bg-[#05060a]/65 p-1 lg:flex"
-            onMouseLeave={() => setHoveredIdx(null)}
+            className="hidden items-center gap-0.5 lg:flex"
           >
             {navItems.map((item) => {
               const isActive = activeIndex === item.index;
-              const isHovered = hoveredIdx === item.index;
-              const isRegister = item.id === 'register';
-
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => onSelectSection(item.index)}
-                  onMouseEnter={() => setHoveredIdx(item.index)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative cursor-pointer rounded-full px-3.5 py-1.5 font-sans text-[13px] font-medium tracking-wide whitespace-nowrap transition-colors duration-200 xl:px-4 ${
+                  className={`relative cursor-pointer rounded-lg px-3.5 py-1.5 text-[13px] tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 ${
                     isActive
-                      ? 'font-semibold text-[#05060a]'
-                      : isRegister
-                      ? 'text-[#9eff1a] hover:text-white'
-                      : 'text-white/75 hover:text-white'
+                      ? 'font-medium text-[#05060a]'
+                      : 'font-normal text-zinc-400 hover:text-white'
                   }`}
                 >
                   {isActive && (
                     <motion.span
-                      layoutId="mas-navbar-active-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-white via-[#f7f3e8] to-[#d9ff9e] shadow-[0_0_20px_rgba(158,255,26,0.4)]"
+                      layoutId="mas-pro-nav-indicator"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="absolute inset-0 -z-10 rounded-lg bg-white"
                     />
                   )}
-
-                  {!isActive && isHovered && (
-                    <motion.span
-                      layoutId="mas-navbar-hover-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 -z-20 rounded-full border border-[#f0d48a]/25 bg-white/[0.06]"
-                    />
-                  )}
-
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    {isRegister && !isActive && (
-                      <Sparkles className="h-3 w-3 text-[#9eff1a]" aria-hidden="true" />
-                    )}
-                    <span>{item.label}</span>
-                  </span>
+                  <span>{item.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Right Quick CTA on Desktop / Mobile Drawer Trigger */}
-          <div className="relative z-10 flex items-center gap-2">
+          {/* Right Action & Mobile Menu Trigger */}
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => onSelectSection(3)}
-              className="hidden cursor-pointer items-center gap-1.5 rounded-full border border-[#9eff1a]/60 bg-[#9eff1a]/15 px-3.5 py-1.5 font-sans text-xs font-semibold text-[#9eff1a] transition-all duration-200 hover:bg-[#9eff1a] hover:text-[#05060a] lg:flex"
+              className="hidden cursor-pointer rounded-lg bg-[#9eff1a] px-3.5 py-1.5 text-xs font-semibold tracking-[-0.01em] text-[#05060a] transition-colors hover:bg-[#b5ff4d] lg:inline-flex"
             >
-              <span>Apply Now</span>
+              Apply Now
             </button>
 
             {activeItem && (
-              <div className="flex items-center gap-1.5 rounded-full border border-[#f0d48a]/20 bg-[#05060a]/70 px-2.5 py-1 font-sans text-[11px] font-medium text-[#e4d5b7] lg:hidden">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#9eff1a]" />
-                <span>{activeItem.label}</span>
-              </div>
+              <span className="text-xs font-medium text-zinc-400 lg:hidden">
+                {activeItem.label}
+              </span>
             )}
 
             <button
@@ -151,20 +97,25 @@ export default function Navbar({
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-controls="mas-mobile-drawer"
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#f0d48a]/25 bg-[#0b0f19]/90 text-white transition-colors hover:border-[#9eff1a] lg:hidden"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              className="flex h-8 w-8 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-white transition-colors hover:border-white/25 lg:hidden"
             >
-              {mobileOpen ? (
-                <X className="h-4 w-4 text-[#9eff1a]" />
-              ) : (
-                <Menu className="h-4 w-4 text-[#e4d5b7]" />
-              )}
+              <span
+                className={`block h-[1.5px] w-4 bg-current transition-transform duration-200 ${
+                  mobileOpen ? 'translate-y-[3.5px] rotate-45' : ''
+                }`}
+              />
+              <span
+                className={`block h-[1.5px] w-4 bg-current transition-transform duration-200 ${
+                  mobileOpen ? '-translate-y-[3.5px] -rotate-45' : ''
+                }`}
+              />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile & Tablet Frosted-Glass Navigation Drawer */}
+      {/* Clean Mobile Sheet */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -172,51 +123,56 @@ export default function Navbar({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
+              transition={{ duration: 0.18 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-30 bg-black/65 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-30 bg-black/70 backdrop-blur-xs lg:hidden"
             />
 
             <motion.nav
               id="mas-mobile-drawer"
               aria-label="Mobile Navigation"
-              initial={{ opacity: 0, y: -16, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -14, scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-              className="fixed inset-x-2.5 top-15 z-40 overflow-hidden rounded-2xl border border-[#f0d48a]/25 bg-[#080b13]/95 p-3 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:inset-x-4 lg:hidden"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-x-3 top-17 z-40 overflow-hidden rounded-xl border border-white/10 bg-[#0a0c10] p-2 shadow-2xl sm:inset-x-5 lg:hidden"
             >
-              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                {navItems.map((item, idx) => {
+              <div className="flex flex-col divide-y divide-white/[0.06]">
+                {navItems.map((item) => {
                   const isActive = activeIndex === item.index;
                   return (
-                    <motion.button
+                    <button
                       key={item.id}
                       type="button"
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.04 }}
                       onClick={() => {
                         setMobileOpen(false);
                         onSelectSection(item.index);
                       }}
-                      className={`flex cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                      className={`flex cursor-pointer items-center justify-between px-3.5 py-3 text-left text-sm transition-colors ${
                         isActive
-                          ? 'border-[#9eff1a] bg-gradient-to-r from-[#9eff1a]/20 to-[#f0d48a]/10 text-white shadow-[0_0_18px_rgba(158,255,26,0.18)]'
-                          : 'border-white/[0.06] bg-white/[0.02] text-white/80 hover:border-[#f0d48a]/30 hover:text-white'
+                          ? 'font-medium text-white'
+                          : 'font-normal text-zinc-400 hover:text-white'
                       }`}
                     >
-                      <span className="font-sans text-sm font-medium">
-                        {item.label}
-                      </span>
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          isActive ? 'bg-[#9eff1a] shadow-[0_0_8px_#9eff1a]' : 'bg-white/15'
-                        }`}
-                      />
-                    </motion.button>
+                      <span>{item.label}</span>
+                      {isActive && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#9eff1a]" />
+                      )}
+                    </button>
                   );
                 })}
+              </div>
+              <div className="border-t border-white/[0.08] p-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onSelectSection(3);
+                  }}
+                  className="w-full cursor-pointer rounded-lg bg-[#9eff1a] py-2.5 text-center text-xs font-semibold text-[#05060a]"
+                >
+                  Apply for Million At Stake
+                </button>
               </div>
             </motion.nav>
           </>

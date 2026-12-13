@@ -1,12 +1,4 @@
 import React from 'react';
-import {
-  MapPin,
-  Mail,
-  Phone,
-  Globe,
-  Calendar,
-  ArrowUpRight,
-} from 'lucide-react';
 import { MAS_COORDINATORS } from '../data/masContent.ts';
 
 interface ContactSectionProps {
@@ -19,133 +11,145 @@ export default function ContactSection({
   return (
     <div
       data-mas-scrollable="true"
-      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[76px] pb-2.5 sm:px-2.5 sm:pt-[80px] lg:px-3 lg:pt-[84px]"
+      className="flex h-full w-full flex-col overflow-y-auto px-3 pt-[76px] pb-4 sm:px-5 sm:pt-[82px] lg:px-6"
     >
-      <div className="flex w-full flex-1 flex-col">
-        {/* Centered Header */}
-        <div className="mb-3 flex flex-col items-center text-center">
-          <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Contact Us
-          </h2>
-          <p className="text-xs text-[#e4d5b7]/80">
-            Entrepreneurship Cell, IIT Kharagpur · Global Entrepreneurship Summit 2027
-          </p>
+      <div className="flex w-full flex-1 flex-col justify-between gap-4">
+        {/* Clean Editorial Header */}
+        <div className="flex flex-col justify-between gap-2 border-b border-white/[0.08] pb-3.5 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-medium tracking-[0.04em] text-[#e4d5b7]/75">
+              Entrepreneurship Cell, IIT Kharagpur
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl lg:text-[34px]">
+              Contact &amp;{' '}
+              <span className="font-editorial font-normal italic text-[#f0d48a]">
+                Coordinators
+              </span>
+            </h2>
+          </div>
+
+          <a
+            href="https://ecell-iitkgp.co.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-medium text-zinc-300 underline-offset-4 transition-colors hover:text-[#9eff1a] hover:underline"
+          >
+            ecell-iitkgp.co.in
+          </a>
         </div>
 
-        {/* Main Content Grid filling full width & height */}
-        <div className="grid w-full flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12 lg:gap-3">
-          {/* Left 7 Cols: 4 Coordinators */}
-          <div className="flex flex-col rounded-2xl border border-[#e4d5b7]/18 bg-[#090d16]/90 p-4 shadow-[0_14px_35px_rgba(0,0,0,0.45)] sm:p-5 lg:col-span-7">
-            <div className="mb-3 border-b border-white/[0.08] pb-2 text-center">
-              <h3 className="font-['Syne'] text-base font-bold text-[#f0d48a] sm:text-lg">
-                Event Coordinators
+        {/* Main 12-Column Architectural Contact Grid */}
+        <div className="grid w-full flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+          {/* Left 7 Cols: 4 Event Coordinators in 1px Hairline Matrix */}
+          <div className="flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0c10]/92 lg:col-span-7">
+            <div className="border-b border-white/[0.08] px-5 py-3.5">
+              <h3 className="text-xs font-medium tracking-[0.04em] text-[#e4d5b7]">
+                Million At Stake Coordinators
               </h3>
             </div>
 
-            <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid flex-1 grid-cols-1 gap-px bg-white/[0.08] sm:grid-cols-2">
               {MAS_COORDINATORS.map((person) => (
                 <div
                   key={person.id}
-                  className="group flex flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-[#060910]/90 p-4 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9eff1a]/55"
+                  className="flex flex-col justify-between bg-[#0a0c10] p-5 transition-colors hover:bg-[#0e1117] sm:p-6"
                 >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#f0d48a]/35 bg-gradient-to-br from-[#9eff1a]/20 via-[#0d1422] to-[#f0d48a]/15 font-['Syne'] text-lg font-extrabold text-white">
-                    {person.name.charAt(0)}
+                  <div>
+                    <h4 className="text-lg font-medium tracking-[-0.02em] text-white">
+                      {person.name}
+                    </h4>
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                      Entrepreneurship Cell, IIT Kharagpur
+                    </p>
                   </div>
 
-                  <h4 className="mt-2 font-['Syne'] text-base font-bold text-white">
-                    {person.name}
-                  </h4>
-
-                  <div className="mt-2 flex flex-col items-center gap-1.5 text-xs">
-                    <a
-                      href={`mailto:${person.email}`}
-                      className="inline-flex items-center gap-1.5 text-[#e4d5b7] transition-colors hover:text-[#9eff1a]"
-                    >
-                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#9eff1a]" />
-                      <span className="break-all">{person.email}</span>
-                    </a>
-                    <a
-                      href={`tel:${person.phone.replace(/\s+/g, '')}`}
-                      className="inline-flex items-center gap-1.5 font-medium text-white/90 transition-colors hover:text-[#f0d48a]"
-                    >
-                      <Phone className="h-3.5 w-3.5 shrink-0 text-[#f0d48a]" />
-                      <span>{person.phone}</span>
-                    </a>
+                  <div className="mt-5 space-y-2.5 border-t border-white/[0.06] pt-3.5 text-xs">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[11px] text-zinc-500">Email</span>
+                      <a
+                        href={`mailto:${person.email}`}
+                        className="break-all font-normal text-zinc-200 transition-colors hover:text-[#9eff1a]"
+                      >
+                        {person.email}
+                      </a>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[11px] text-zinc-500">Phone</span>
+                      <a
+                        href={`tel:${person.phone.replace(/\s+/g, '')}`}
+                        className="tabular-nums font-normal text-zinc-200 transition-colors hover:text-[#f0d48a]"
+                      >
+                        {person.phone}
+                      </a>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right 5 Cols: Venue, Key Dates & Official E-Cell Website */}
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#f0d48a]/22 bg-[#080c14]/92 p-4 sm:p-5 lg:col-span-5">
-            <div className="flex flex-1 flex-col justify-around gap-3">
-              <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-[#05080f] p-3.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9eff1a]" />
-                <div>
-                  <p className="font-['Syne'] text-sm font-bold text-white sm:text-base">
-                    Indian Institute of Technology Kharagpur
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#e4d5b7]/80">
-                    Entrepreneurship Cell, IIT Kharagpur, West Bengal — 721302, India
-                  </p>
-                </div>
-              </div>
+          {/* Right 5 Cols: Campus Address, Key Schedule Ledger, and Direct Registration */}
+          <div className="flex flex-col justify-between divide-y divide-white/[0.08] overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0c10]/92 lg:col-span-5">
+            <div className="p-5 sm:p-6">
+              <span className="text-xs font-medium text-[#e4d5b7]">
+                Campus Venue
+              </span>
+              <h3 className="mt-1.5 text-base font-medium tracking-[-0.01em] text-white">
+                Indian Institute of Technology Kharagpur
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-400 sm:text-[13px]">
+                Entrepreneurship Cell, IIT Kharagpur Campus, Kharagpur, West Bengal
+                721302, India
+              </p>
+            </div>
 
-              <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-[#05080f] p-3.5">
-                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[#f0d48a]" />
-                <div className="flex-1">
-                  <p className="font-['Syne'] text-sm font-bold text-white">
-                    Important Dates
-                  </p>
-                  <ul className="mt-1.5 space-y-1 text-xs text-white/90">
-                    <li className="flex items-center justify-between gap-2">
-                      <span className="text-[#e4d5b7]/80">Registration Deadline</span>
-                      <span className="font-semibold text-white">10th January</span>
-                    </li>
-                    <li className="flex items-center justify-between gap-2">
-                      <span className="text-[#e4d5b7]/80">Online Investor Session</span>
-                      <span className="font-semibold text-white">23rd January</span>
-                    </li>
-                    <li className="flex items-center justify-between gap-2">
-                      <span className="text-[#e4d5b7]/80">MAS Final Round</span>
-                      <span className="font-semibold text-[#9eff1a]">
-                        31st January
-                      </span>
-                    </li>
-                  </ul>
+            <div className="flex-1 p-5 sm:p-6">
+              <span className="text-xs font-medium text-[#e4d5b7]">
+                Summit Schedule
+              </span>
+              <dl className="mt-3 divide-y divide-white/[0.06] text-xs sm:text-[13px]">
+                <div className="flex items-center justify-between py-2.5">
+                  <dt className="text-zinc-400">Startup Registration Deadline</dt>
+                  <dd className="tabular-nums font-medium text-white">10 January</dd>
                 </div>
-              </div>
+                <div className="flex items-center justify-between py-2.5">
+                  <dt className="text-zinc-400">Online Investor Session</dt>
+                  <dd className="tabular-nums font-medium text-white">23 January</dd>
+                </div>
+                <div className="flex items-center justify-between py-2.5">
+                  <dt className="text-zinc-400">MAS Final Round (On-Campus)</dt>
+                  <dd className="tabular-nums font-medium text-[#9eff1a]">
+                    31 January
+                  </dd>
+                </div>
+              </dl>
+            </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-[#05080f] px-3.5 py-3">
-                <div className="flex items-center gap-2.5">
-                  <Globe className="h-4 w-4 text-[#e4d5b7]" />
-                  <span className="text-xs text-[#e4d5b7]">
-                    Official E-Cell Website
-                  </span>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#08090d] p-5 sm:px-6">
+              <div>
+                <span className="block text-[11px] text-zinc-500">
+                  Official Portal
+                </span>
                 <a
                   href="https://ecell-iitkgp.co.in"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-xs font-semibold text-[#9eff1a] hover:underline"
+                  className="text-xs font-medium text-white hover:text-[#9eff1a]"
                 >
-                  <span>ecell-iitkgp.co.in</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  ecell-iitkgp.co.in
                 </a>
               </div>
-            </div>
 
-            {onNavigateToRegister && (
-              <button
-                type="button"
-                onClick={onNavigateToRegister}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#9eff1a] py-2.5 font-sans text-xs font-bold text-[#05060a] shadow-[0_0_20px_rgba(158,255,26,0.3)] transition-transform hover:scale-[1.01] active:scale-[0.99]"
-              >
-                <span>Register Your Startup</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
-            )}
+              {onNavigateToRegister && (
+                <button
+                  type="button"
+                  onClick={onNavigateToRegister}
+                  className="cursor-pointer rounded-lg bg-[#9eff1a] px-4 py-2 text-xs font-semibold text-[#05060a] transition-colors hover:bg-[#b5ff4d]"
+                >
+                  Register Startup
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

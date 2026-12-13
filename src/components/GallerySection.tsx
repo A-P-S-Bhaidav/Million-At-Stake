@@ -1,13 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Maximize2,
-  Layers,
-  Film,
-  X,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
 import type { ViewportMetrics } from '../hooks/useViewportTier.ts';
 import { MAS_GALLERY_PHOTOS, type MasPhotoItem } from '../data/masContent.ts';
 
@@ -25,7 +17,7 @@ const PHOTO_CATEGORIES: Array<'All' | MasPhotoItem['category']> = [
   'Showcase',
 ];
 
-function TiltPhotoVaultCard({
+function TiltPhotoFrame({
   photo,
   span,
   onOpenLightbox,
@@ -34,23 +26,21 @@ function TiltPhotoVaultCard({
   span: string;
   onOpenLightbox: (photo: MasPhotoItem) => void;
 }) {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false });
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, hovered: false });
 
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / Math.max(1, rect.width);
     const py = (e.clientY - rect.top) / Math.max(1, rect.height);
     setTilt({
-      rx: (0.5 - py) * 11,
-      ry: (px - 0.5) * 13,
-      gx: px * 100,
-      gy: py * 100,
+      rx: (0.5 - py) * 7,
+      ry: (px - 0.5) * 9,
       hovered: true,
     });
   };
 
   const onLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false });
+    setTilt({ rx: 0, ry: 0, hovered: false });
   };
 
   return (
@@ -61,43 +51,28 @@ function TiltPhotoVaultCard({
       animate={{
         rotateX: tilt.rx,
         rotateY: tilt.ry,
-        scale: tilt.hovered ? 1.015 : 1,
       }}
-      transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 26 }}
       style={{ transformStyle: 'preserve-3d' }}
-      className={`${span} group relative flex h-full min-h-[175px] cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#e4d5b7]/20 bg-[#090d16] p-3.5 shadow-[0_14px_35px_rgba(0,0,0,0.55)] transition-colors hover:border-[#9eff1a]/65 sm:min-h-[205px]`}
+      className={`${span} group relative flex h-full min-h-[175px] cursor-pointer flex-col justify-end overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0c10] p-4 transition-colors hover:border-white/25 sm:min-h-[205px]`}
     >
       <img
         src={photo.src}
         alt={photo.alt}
         loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+        className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
       />
-
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05060a]/92 via-[#05060a]/25 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05060a]/92 via-[#05060a]/20 to-transparent"
         aria-hidden="true"
       />
-
-      <div
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background: `radial-gradient(240px circle at ${tilt.gx}% ${tilt.gy}%, rgba(158, 255, 26, 0.18), rgba(240, 212, 138, 0.08) 50%, transparent 80%)`,
-        }}
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 flex justify-end">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-[#05060a]/75 text-[#f0d48a] opacity-0 transition-all group-hover:opacity-100 group-hover:border-[#9eff1a] group-hover:text-[#9eff1a]">
-          <Maximize2 className="h-3.5 w-3.5" />
-        </span>
-      </div>
-
       <div className="relative z-10 text-left">
-        <p className="font-['Syne'] text-sm font-bold leading-snug text-white drop-shadow sm:text-base">
+        <span className="text-[11px] font-medium text-[#e4d5b7]/80">
+          {photo.category}
+        </span>
+        <p className="mt-0.5 text-sm font-medium tracking-[-0.01em] text-white sm:text-[15px]">
           {photo.title}
         </p>
-        <p className="line-clamp-1 text-[11px] text-[#e4d5b7]/80">{photo.alt}</p>
       </div>
     </motion.div>
   );
@@ -172,18 +147,25 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
     <>
       <div
         data-mas-scrollable="true"
-        className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[76px] pb-2.5 sm:px-2.5 sm:pt-[80px] lg:px-3 lg:pt-[84px]"
+        className="flex h-full w-full flex-col overflow-y-auto px-3 pt-[76px] pb-4 sm:px-5 sm:pt-[82px] lg:px-6"
       >
-        <div className="flex w-full flex-1 flex-col">
-          {/* Centered Header + Filters + Mode Switcher */}
-          <div className="mb-3 flex flex-col items-center gap-2 text-center">
-            <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              Gallery
-            </h2>
+        <div className="flex w-full flex-1 flex-col justify-between gap-4">
+          {/* Editorial Header + Category & View Controls */}
+          <div className="flex flex-col justify-between gap-3 border-b border-white/[0.08] pb-3.5 lg:flex-row lg:items-end">
+            <div>
+              <p className="text-xs font-medium tracking-[0.04em] text-[#e4d5b7]/75">
+                Summit Archive — Past Editions
+              </p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl lg:text-[34px]">
+                Event{' '}
+                <span className="font-editorial font-normal italic text-[#f0d48a]">
+                  Gallery
+                </span>
+              </h2>
+            </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {/* Category Filter Pills */}
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+              <div className="flex flex-wrap items-center gap-1">
                 {PHOTO_CATEGORIES.map((cat) => {
                   const active = selectedCategory === cat;
                   return (
@@ -191,10 +173,10 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                       key={cat}
                       type="button"
                       onClick={() => setSelectedCategory(cat)}
-                      className={`cursor-pointer rounded-full border px-3 py-1 font-sans text-xs font-medium transition-all ${
+                      className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs transition-colors ${
                         active
-                          ? 'border-[#9eff1a] bg-[#9eff1a]/15 font-semibold text-[#9eff1a]'
-                          : 'border-white/12 bg-[#080c14]/75 text-[#e4d5b7]/85 hover:border-[#f0d48a]/40 hover:text-white'
+                          ? 'border-white bg-white font-semibold text-[#05060a]'
+                          : 'border-white/10 bg-[#0a0c10] text-zinc-400 hover:border-white/25 hover:text-white'
                       }`}
                     >
                       {cat}
@@ -203,44 +185,41 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                 })}
               </div>
 
-              {/* View Switcher */}
-              <div className="flex items-center gap-1 rounded-full border border-[#f0d48a]/25 bg-[#080c14]/95 p-0.5">
+              <div className="flex rounded-lg border border-white/10 bg-[#0a0c10] p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('featured')}
-                  className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-sans text-xs transition-all ${
+                  className={`cursor-pointer rounded-md px-3 py-1 text-xs transition-colors ${
                     viewMode === 'featured'
                       ? 'bg-[#9eff1a] font-semibold text-[#05060a]'
-                      : 'text-[#e4d5b7] hover:text-white'
+                      : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  <Film className="h-3 w-3" />
-                  <span>Showcase</span>
+                  Motion
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode('all')}
-                  className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-sans text-xs transition-all ${
+                  className={`cursor-pointer rounded-md px-3 py-1 text-xs transition-colors ${
                     viewMode === 'all'
                       ? 'bg-white font-semibold text-[#05060a]'
-                      : 'text-[#e4d5b7] hover:text-white'
+                      : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  <Layers className="h-3 w-3" />
-                  <span>All Photos</span>
+                  Grid ({filteredPhotos.length})
                 </button>
               </div>
             </div>
           </div>
 
           {viewMode === 'featured' ? (
-            <div className="flex w-full flex-1 flex-col gap-2.5">
+            <div className="flex w-full flex-1 flex-col gap-3">
               <div
-                className="grid w-full flex-1 grid-cols-1 gap-2.5 sm:grid-cols-3 lg:grid-cols-12 lg:gap-3"
+                className="grid w-full flex-1 grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-12"
                 style={{ perspective: '1000px' }}
               >
                 {featuredVaultPhotos.map(({ photo, span }) => (
-                  <TiltPhotoVaultCard
+                  <TiltPhotoFrame
                     key={photo.id}
                     photo={photo}
                     span={span}
@@ -250,30 +229,30 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
               </div>
 
               <div className="flex w-full flex-col gap-2.5 overflow-hidden">
-                <div className="relative w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#070a12]/80 py-2">
+                <div className="relative w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#08090d] py-2">
                   <motion.div
                     animate={paused ? { x: '0%' } : { x: ['0%', '-50%'] }}
-                    transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
-                    className="flex w-max items-center gap-3 px-2"
+                    transition={{ duration: 34, repeat: Infinity, ease: 'linear' }}
+                    className="flex w-max items-center gap-2.5 px-2"
                   >
                     {[...streamA, ...streamA].map((photo, idx) => (
                       <button
                         key={`sa-${photo.id}-${idx}`}
                         type="button"
                         onClick={() => setLightboxPhotoId(photo.id)}
-                        className="group relative flex h-28 w-52 flex-shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-xl border border-[#f0d48a]/25 bg-[#0a0f1a] p-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9eff1a] sm:h-32 sm:w-64"
+                        className="group relative flex h-28 w-52 flex-shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-lg border border-white/[0.08] bg-[#0a0c10] p-3 text-left transition-colors hover:border-white/30 sm:h-31 sm:w-64"
                       >
                         <img
                           src={photo.src}
                           alt={photo.alt}
                           loading="lazy"
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                         <div
-                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05060a]/90 via-[#05060a]/20 to-transparent"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05060a]/90 via-transparent to-transparent"
                           aria-hidden="true"
                         />
-                        <span className="relative z-10 line-clamp-1 font-sans text-xs font-semibold text-white">
+                        <span className="relative z-10 line-clamp-1 text-xs font-medium text-white">
                           {photo.title}
                         </span>
                       </button>
@@ -282,30 +261,30 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                 </div>
 
                 {!isMobile && (
-                  <div className="relative w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#070a12]/80 py-2">
+                  <div className="relative w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#08090d] py-2">
                     <motion.div
                       animate={paused ? { x: '-50%' } : { x: ['-50%', '0%'] }}
-                      transition={{ duration: 34, repeat: Infinity, ease: 'linear' }}
-                      className="flex w-max items-center gap-3 px-2"
+                      transition={{ duration: 38, repeat: Infinity, ease: 'linear' }}
+                      className="flex w-max items-center gap-2.5 px-2"
                     >
                       {[...streamB, ...streamB].map((photo, idx) => (
                         <button
                           key={`sb-${photo.id}-${idx}`}
                           type="button"
                           onClick={() => setLightboxPhotoId(photo.id)}
-                          className="group relative flex h-28 w-56 flex-shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-xl border border-[#e4d5b7]/20 bg-[#0a0f1a] p-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#f0d48a] sm:h-32 sm:w-64"
+                          className="group relative flex h-28 w-56 flex-shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-lg border border-white/[0.08] bg-[#0a0c10] p-3 text-left transition-colors hover:border-white/30 sm:h-31 sm:w-64"
                         >
                           <img
                             src={photo.src}
                             alt={photo.alt}
                             loading="lazy"
-                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                           <div
-                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05060a]/90 via-[#05060a]/20 to-transparent"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05060a]/90 via-transparent to-transparent"
                             aria-hidden="true"
                           />
-                          <span className="relative z-10 line-clamp-1 font-sans text-xs font-semibold text-white">
+                          <span className="relative z-10 line-clamp-1 text-xs font-medium text-white">
                             {photo.title}
                           </span>
                         </button>
@@ -316,25 +295,25 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
               </div>
             </div>
           ) : (
-            <div className="grid w-full flex-1 grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3 xl:grid-cols-6">
+            <div className="grid w-full flex-1 grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
               {filteredPhotos.map((photo) => (
                 <button
                   key={photo.id}
                   type="button"
                   onClick={() => setLightboxPhotoId(photo.id)}
-                  className="group relative flex aspect-[4/3] cursor-pointer flex-col justify-end overflow-hidden rounded-xl border border-[#e4d5b7]/18 bg-[#090d16] p-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-[#9eff1a]"
+                  className="group relative flex aspect-[4/3] cursor-pointer flex-col justify-end overflow-hidden rounded-lg border border-white/[0.08] bg-[#0a0c10] p-3 text-left transition-colors hover:border-white/30"
                 >
                   <img
                     src={photo.src}
                     alt={photo.alt}
                     loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-108"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05060a]/92 via-transparent to-transparent"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05060a]/90 via-transparent to-transparent"
                     aria-hidden="true"
                   />
-                  <p className="relative z-10 line-clamp-1 font-sans text-xs font-semibold text-white">
+                  <p className="relative z-10 line-clamp-1 text-xs font-medium text-white">
                     {photo.title}
                   </p>
                 </button>
@@ -344,7 +323,7 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
         </div>
       </div>
 
-      {/* Lightbox Modal */}
+      {/* Minimal Darkroom Lightbox */}
       <AnimatePresence>
         {activeLightboxPhoto && (
           <motion.div
@@ -352,44 +331,52 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.16 }}
             onClick={() => setLightboxPhotoId(null)}
             role="dialog"
             aria-modal="true"
             aria-label={activeLightboxPhoto.title}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#05060a]/92 p-3 backdrop-blur-lg sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#05060a]/94 p-4 backdrop-blur-md sm:p-8"
           >
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+              exit={{ scale: 0.98, opacity: 0 }}
+              transition={{ duration: 0.16 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#f0d48a]/35 bg-[#080c15] shadow-[0_30px_90px_rgba(0,0,0,0.9)]"
+              className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0a0c10]"
             >
-              <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 sm:px-5">
-                <h3 className="font-['Syne'] text-base font-bold text-white">
-                  {activeLightboxPhoto.title}
-                </h3>
+              <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3">
+                <div>
+                  <h3 className="text-sm font-medium text-white">
+                    {activeLightboxPhoto.title}
+                  </h3>
+                  <p className="text-xs text-zinc-500">
+                    {activeLightboxPhoto.category} — {activeLightboxIndex + 1} of{' '}
+                    {filteredPhotos.length}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => setLightboxPhotoId(null)}
-                  aria-label="Close photo preview"
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition-colors hover:border-[#9eff1a] hover:text-[#9eff1a]"
+                  className="cursor-pointer rounded-md border border-white/10 px-2.5 py-1 text-xs text-zinc-300 hover:border-white/30 hover:text-white"
                 >
-                  <X className="h-4 w-4" />
+                  Close
                 </button>
               </div>
 
-              <div className="relative flex min-h-[260px] flex-1 items-center justify-center bg-[#040508] p-2 sm:min-h-[420px] sm:p-4">
+              <div className="relative flex min-h-[260px] flex-1 items-center justify-center bg-[#05060a] p-3 sm:min-h-[440px]">
                 <img
                   src={activeLightboxPhoto.src}
                   alt={activeLightboxPhoto.alt}
-                  className="max-h-[68dvh] w-auto rounded-lg object-contain"
+                  className="max-h-[68dvh] w-auto rounded-md object-contain"
                 />
+              </div>
 
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] px-5 py-3">
+                <p className="text-xs text-zinc-400">{activeLightboxPhoto.alt}</p>
                 {filteredPhotos.length > 1 && (
-                  <>
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -398,10 +385,9 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                           filteredPhotos.length;
                         setLightboxPhotoId(filteredPhotos[prevIdx].id);
                       }}
-                      aria-label="Previous photograph"
-                      className="absolute top-1/2 left-3 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#f0d48a]/35 bg-[#05060a]/85 text-white transition-all hover:border-[#9eff1a] hover:text-[#9eff1a]"
+                      className="cursor-pointer rounded-md border border-white/10 px-3 py-1 text-xs text-zinc-300 hover:border-white/30 hover:text-white"
                     >
-                      <ChevronLeft className="h-5 w-5" />
+                      Previous
                     </button>
                     <button
                       type="button"
@@ -409,19 +395,12 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                         const nextIdx = (activeLightboxIndex + 1) % filteredPhotos.length;
                         setLightboxPhotoId(filteredPhotos[nextIdx].id);
                       }}
-                      aria-label="Next photograph"
-                      className="absolute top-1/2 right-3 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#f0d48a]/35 bg-[#05060a]/85 text-white transition-all hover:border-[#9eff1a] hover:text-[#9eff1a]"
+                      className="cursor-pointer rounded-md border border-white/10 px-3 py-1 text-xs text-zinc-300 hover:border-white/30 hover:text-white"
                     >
-                      <ChevronRight className="h-5 w-5" />
+                      Next
                     </button>
-                  </>
+                  </div>
                 )}
-              </div>
-
-              <div className="border-t border-white/10 px-4 py-2.5 text-center sm:px-5">
-                <p className="text-xs text-[#e4d5b7]/85 sm:text-sm">
-                  {activeLightboxPhoto.alt}
-                </p>
               </div>
             </motion.div>
           </motion.div>

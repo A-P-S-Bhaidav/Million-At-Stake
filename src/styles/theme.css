@@ -3,32 +3,30 @@
 :root {
   /* 60% Main Color: Midnight Black */
   --bg-midnight: #05060a;
-  --bg-midnight-elevated: #090c14;
-  --bg-midnight-card: #0c101a;
+  --bg-midnight-elevated: #0a0c10;
+  --bg-midnight-card: #0e1015;
 
   /* 30% Second Color: Pure White with touches of Sand Beige */
   --text-pure-white: #ffffff;
-  --text-soft-white: #f3f4f6;
+  --text-soft-white: #f4f4f5;
   --accent-sand-beige: #e4d5b7;
-  --accent-sand-muted: rgba(228, 213, 183, 0.68);
-  --border-sand-subtle: rgba(228, 213, 183, 0.16);
-  --surface-sand-tint: rgba(228, 213, 183, 0.045);
+  --accent-sand-muted: rgba(228, 213, 183, 0.64);
+  --border-hairline: rgba(255, 255, 255, 0.085);
+  --border-sand-subtle: rgba(228, 213, 183, 0.14);
 
   /* 10% Third Color: Lime Green */
   --accent-lime: #9eff1a;
-  --accent-lime-strong: #80e600;
-  --accent-lime-glow: rgba(158, 255, 26, 0.32);
-  --accent-lime-subtle: rgba(158, 255, 26, 0.12);
+  --accent-lime-strong: #8ce612;
 
   /* 5% Home Page Subtle Light Energy Gold */
   --accent-energy-gold: #f0d48a;
-  --accent-energy-gold-line: rgba(240, 212, 138, 0.25);
-  --accent-energy-gold-glow: rgba(240, 212, 138, 0.1);
+  --accent-energy-gold-line: rgba(240, 212, 138, 0.2);
 
-  /* Typography */
-  --font-display: 'Syne', sans-serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  /* Typography: Inter + Instrument Serif for Home & Admin; Syne/Caveat kept for 3D Landing Scene */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   --font-hand: 'Caveat', cursive;
 }
 
@@ -48,8 +46,40 @@ body,
   background-color: var(--bg-midnight);
   color: var(--text-pure-white);
   font-family: var(--font-sans);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  user-select: none;
+}
+
+/* Refined minimal scrollbars inside sections & admin tables */
+[data-mas-scrollable="true"],
+.mas-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+[data-mas-scrollable="true"]::-webkit-scrollbar,
+.mas-thin-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+[data-mas-scrollable="true"]::-webkit-scrollbar-track,
+.mas-thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-mas-scrollable="true"]::-webkit-scrollbar-thumb,
+.mas-thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
