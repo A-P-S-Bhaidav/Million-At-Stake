@@ -1,6 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { Calendar, Radio, Trophy } from 'lucide-react';
 import type { ViewportMetrics } from '../hooks/useViewportTier.ts';
 import { MAS_TIMELINE_MILESTONES } from '../data/masContent.ts';
 
@@ -9,325 +7,650 @@ interface SharkTimelineProps {
   paused: boolean;
 }
 
-const NODE_US = [0.16, 0.5, 0.84];
-const PHASE_ICONS = [Calendar, Radio, Trophy];
+// Exact centers of the 3 columns / rows (1/6, 3/6, 5/6)
+const NODE_POSITIONS = [1 / 6, 0.5, 5 / 6];
 
-function evalCurrentWave(u: number): { x: number; y: number; angleDeg: number } {
-  const clamped = Math.max(0.02, Math.min(0.98, u));
-  const x = 60 + clamped * 880;
-  const wavePhase = clamped * Math.PI * 2.2;
-  const y = 105 + Math.sin(wavePhase) * 42;
-  const dydx = (Math.cos(wavePhase) * 42 * (Math.PI * 2.2)) / 880;
-  const angleDeg = (Math.atan2(dydx, 1) * 180) / Math.PI;
-  return { x, y, angleDeg };
+interface WakeParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  size: number;
+}
+
+// Half-width profile of a top-down great white shark along normalized spine s in [0..1]
+function sharkHalfWidth(s: number): number {
+  if (s < 0.08) {
+    // Pointed hydrodynamic snout
+    return Math.pow(s / 0.08, 0.72) * 0.48;
+  }
+  if (s < 0.28) {
+    // Widening head to pectoral girdle
+    const t = (s - 0.08) / 0.2;
+    return 0.48 + Math.sin(t * Math.PI * 0.5) * 0.52;
+  }
+  if (s < 0.78) {
+    // Smooth muscular taper toward caudal peduncle
+    const t = (s - 0.28) / 0.5;
+    return 1.0 * (1 - 0.84 * Math.pow(t, 1.25));
+  }
+  if (s < 0.86) {
+    // Narrow caudal peduncle keel
+    return 0.16;
+  }
+  // Caudal fin base flare
+  const t = (s - 0.86) / 0.14;
+  return 0.16 + t * 0.12;
+}
+
+function evalTrackPoint(
+  u: number,
+  width: number,
+  height: number,
+  vertical: boolean,
+  time: number
+): { x: number; y: number; tx: number; ty: number; nx: number; ny: number } {
+  const eps = 0.002;
+  const sample = (param: number) => {
+    const c = Math.max(0.02, Math.min(0.98, param));
+    const wave = Math.sin(c * Math.PI * 2.0 + time * 0.25);
+    if (!vertical) {
+      const x = c * width;
+      const amp = Math.min(26, height * 0.16);
+      const y = height * 0.5 + wave * amp;
+      return { x, y };
+    } else {
+      const y = c * height;
+      const amp = Math.min(11, width * 0.18);
+      const x = width * 0.5 + wave * amp;
+      return { x, y };
+    }
+  };
+
+  const p = sample(u);
+  const pPrev = sample(u - eps);
+  const pNext = sample(u + eps);
+  const dx = pNext.x - pPrev.x;
+  const dy = pNext.y - pPrev.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const tx = dx / len;
+  const ty = dy / len;
+  return { x: p.x, y: p.y, tx, ty, nx: -ty, ny: tx };
 }
 
 export default function SharkTimelineSection({ metrics, paused }: SharkTimelineProps) {
   const [activePhase, setActivePhase] = useState(0);
   const [lockedByUser, setLockedByUser] = useState(false);
 
-  const sharkGroupRef = useRef<SVGGElement | null>(null);
-  const tailPathRef = useRef<SVGPathElement | null>(null);
-  const wakeRingRef = useRef<SVGCircleElement | null>(null);
-  const progressGlowRef = useRef<SVGPathElement | null>(null);
-  const mobileSharkRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const animStateRef = useRef({
-    u: NODE_US[0],
-    targetU: NODE_US[0],
+  const isMobile = metrics.tier === 'mobile';
+
+  const simRef = useRef({
+    u: NODE_POSITIONS[0],
+    vel: 0,
+    targetU: NODE_POSITIONS[0],
     dir: 1,
+    headingSign: 1,
     time: 0,
+    swimPhase: 0,
+    wake: [] as WakeParticle[],
+    emitAcc: 0,
   });
 
   useEffect(() => {
     if (paused || lockedByUser) return;
     const timer = window.setInterval(() => {
       setActivePhase((prev) => (prev + 1) % MAS_TIMELINE_MILESTONES.length);
-    }, 3200);
+    }, 3800);
     return () => window.clearInterval(timer);
   }, [paused, lockedByUser]);
 
   useEffect(() => {
-    animStateRef.current.targetU = NODE_US[activePhase];
+    simRef.current.targetU = NODE_POSITIONS[activePhase];
   }, [activePhase]);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    const wrap = containerRef.current;
+    if (!canvas || !wrap) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    const syncSize = () => {
+      const rect = wrap.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    };
+
+    syncSize();
+    const ro = new ResizeObserver(syncSize);
+    ro.observe(wrap);
+
     let rafId: number | null = null;
     let lastNow = performance.now();
 
-    const samples = 80;
-    let d = '';
-    for (let i = 0; i <= samples; i++) {
-      const u = i / samples;
-      const pt = evalCurrentWave(u);
-      d +=
-        i === 0
-          ? `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`
-          : ` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
-    }
-    if (progressGlowRef.current) {
-      progressGlowRef.current.setAttribute('d', d);
-    }
+    const drawArticulatedShark = (
+      headU: number,
+      direction: number,
+      speedNorm: number,
+      swimPhase: number,
+      t: number
+    ) => {
+      const trackSpan = isMobile ? height : width;
+      const sharkLengthPx = isMobile
+        ? Math.min(68, Math.max(50, height * 0.13))
+        : Math.min(126, Math.max(84, width * 0.095));
+      const maxHalfGirth = sharkLengthPx * 0.135;
+      const duTotal = (sharkLengthPx / Math.max(120, trackSpan)) * direction;
+
+      const N = 18;
+      const spine: Array<{
+        x: number;
+        y: number;
+        tx: number;
+        ty: number;
+        nx: number;
+        ny: number;
+        s: number;
+      }> = [];
+
+      for (let i = 0; i < N; i++) {
+        const s = i / (N - 1); // 0 = snout, 1 = tail tip
+        const uSample = Math.max(0.025, Math.min(0.975, headU - duTotal * s));
+        const base = evalTrackPoint(uSample, width, height, isMobile, t);
+
+        // Forward tangent points in travel direction
+        const ftx = base.tx * direction;
+        const fty = base.ty * direction;
+        const fnx = -fty;
+        const fny = ftx;
+
+        // Travelling S-wave lateral undulation (minimal at head, strong at caudal peduncle/tail)
+        const waveEnvelope = (0.04 + 0.96 * Math.pow(s, 1.75)) * sharkLengthPx * (0.055 + speedNorm * 0.055);
+        const lateral = Math.sin(swimPhase - s * 4.4) * waveEnvelope;
+
+        spine.push({
+          x: base.x + fnx * lateral,
+          y: base.y + fny * lateral,
+          tx: ftx,
+          ty: fty,
+          nx: fnx,
+          ny: fny,
+          s,
+        });
+      }
+
+      // Recompute local tangents/normals along actual undulating spine for smooth hull contours
+      for (let i = 0; i < N; i++) {
+        const prev = spine[Math.max(0, i - 1)];
+        const next = spine[Math.min(N - 1, i + 1)];
+        // Vector pointing from tail -> snout (forward)
+        const dx = prev.x - next.x;
+        const dy = prev.y - next.y;
+        const len = Math.hypot(dx, dy) || 1;
+        spine[i].tx = dx / len;
+        spine[i].ty = dy / len;
+        spine[i].nx = -spine[i].ty;
+        spine[i].ny = spine[i].tx;
+      }
+
+      // 1. Swept Falcate Pectoral Fins (at s ~ 0.27)
+      const pect = spine[5];
+      const pectBack = spine[8];
+      if (pect && pectBack) {
+        const finSpan = sharkLengthPx * 0.36;
+        for (const side of [-1, 1]) {
+          const rootX = pect.x + pect.nx * side * (maxHalfGirth * 0.72);
+          const rootY = pect.y + pect.ny * side * (maxHalfGirth * 0.72);
+          const tipX =
+            pect.x +
+            pect.nx * side * finSpan -
+            pect.tx * (sharkLengthPx * 0.19);
+          const tipY =
+            pect.y +
+            pect.ny * side * finSpan -
+            pect.ty * (sharkLengthPx * 0.19);
+          const trailX =
+            pectBack.x + pectBack.nx * side * (maxHalfGirth * 0.55);
+          const trailY =
+            pectBack.y + pectBack.ny * side * (maxHalfGirth * 0.55);
+          const leadCtrlX =
+            rootX + pect.nx * side * (finSpan * 0.52) + pect.tx * (sharkLengthPx * 0.02);
+          const leadCtrlY =
+            rootY + pect.ny * side * (finSpan * 0.52) + pect.ty * (sharkLengthPx * 0.02);
+
+          ctx.beginPath();
+          ctx.moveTo(rootX, rootY);
+          ctx.quadraticCurveTo(leadCtrlX, leadCtrlY, tipX, tipY);
+          ctx.quadraticCurveTo(
+            (tipX + trailX) * 0.5 - pect.tx * (sharkLengthPx * 0.02),
+            (tipY + trailY) * 0.5 - pect.ty * (sharkLengthPx * 0.02),
+            trailX,
+            trailY
+          );
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(228, 213, 183, 0.72)';
+          ctx.fill();
+        }
+      }
+
+      // 2. Pelvic Fins (subtle secondary pair at s ~ 0.64)
+      const pelv = spine[11];
+      const pelvBack = spine[13];
+      if (pelv && pelvBack) {
+        const pSpan = sharkLengthPx * 0.13;
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(
+            pelv.x + pelv.nx * side * (maxHalfGirth * 0.25),
+            pelv.y + pelv.ny * side * (maxHalfGirth * 0.25)
+          );
+          ctx.lineTo(
+            pelv.x + pelv.nx * side * pSpan - pelv.tx * (sharkLengthPx * 0.08),
+            pelv.y + pelv.ny * side * pSpan - pelv.ty * (sharkLengthPx * 0.08)
+          );
+          ctx.lineTo(
+            pelvBack.x + pelvBack.nx * side * (maxHalfGirth * 0.18),
+            pelvBack.y + pelvBack.ny * side * (maxHalfGirth * 0.18)
+          );
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(228, 213, 183, 0.48)';
+          ctx.fill();
+        }
+      }
+
+      // 3. Crescent Caudal Tail Fin (anchored at peduncle spine[15]..spine[17])
+      const tailRoot = spine[14];
+      const tailTip = spine[17];
+      if (tailRoot && tailTip) {
+        const lobeSpread = sharkLengthPx * 0.24;
+        const forkX = tailTip.x + tailTip.tx * (sharkLengthPx * 0.045);
+        const forkY = tailTip.y + tailTip.ty * (sharkLengthPx * 0.045);
+        const lobeAX =
+          tailTip.x + tailTip.nx * lobeSpread - tailTip.tx * (sharkLengthPx * 0.07);
+        const lobeAY =
+          tailTip.y + tailTip.ny * lobeSpread - tailTip.ty * (sharkLengthPx * 0.07);
+        const lobeBX =
+          tailTip.x - tailTip.nx * (lobeSpread * 0.88) - tailTip.tx * (sharkLengthPx * 0.06);
+        const lobeBY =
+          tailTip.y - tailTip.ny * (lobeSpread * 0.88) - tailTip.ty * (sharkLengthPx * 0.06);
+
+        ctx.beginPath();
+        ctx.moveTo(tailRoot.x, tailRoot.y);
+        ctx.quadraticCurveTo(
+          tailTip.x + tailTip.nx * (lobeSpread * 0.55),
+          tailTip.y + tailTip.ny * (lobeSpread * 0.55),
+          lobeAX,
+          lobeAY
+        );
+        ctx.quadraticCurveTo(forkX, forkY, lobeBX, lobeBY);
+        ctx.quadraticCurveTo(
+          tailTip.x - tailTip.nx * (lobeSpread * 0.5),
+          tailTip.y - tailTip.ny * (lobeSpread * 0.5),
+          tailRoot.x,
+          tailRoot.y
+        );
+        ctx.closePath();
+        ctx.fillStyle = '#9eff1a';
+        ctx.fill();
+      }
+
+      // 4. Sculpted Main Body Hull
+      const leftPts: Array<{ x: number; y: number }> = [];
+      const rightPts: Array<{ x: number; y: number }> = [];
+      for (let i = 0; i <= 15; i++) {
+        const node = spine[i];
+        const hw = sharkHalfWidth(node.s) * maxHalfGirth;
+        leftPts.push({ x: node.x + node.nx * hw, y: node.y + node.ny * hw });
+        rightPts.push({ x: node.x - node.nx * hw, y: node.y - node.ny * hw });
+      }
+
+      const nose = spine[0];
+      const peduncle = spine[15];
+      const bodyGrad = ctx.createLinearGradient(
+        nose.x,
+        nose.y,
+        peduncle.x,
+        peduncle.y
+      );
+      bodyGrad.addColorStop(0, '#ffffff');
+      bodyGrad.addColorStop(0.55, '#e8dec8');
+      bodyGrad.addColorStop(1, '#b9e86b');
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(158, 255, 26, 0.28)';
+      ctx.shadowBlur = 16;
+
+      ctx.beginPath();
+      ctx.moveTo(nose.x + nose.tx * (maxHalfGirth * 0.28), nose.y + nose.ty * (maxHalfGirth * 0.28));
+      for (let i = 0; i < leftPts.length; i++) {
+        ctx.lineTo(leftPts[i].x, leftPts[i].y);
+      }
+      for (let i = rightPts.length - 1; i >= 0; i--) {
+        ctx.lineTo(rightPts[i].x, rightPts[i].y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // 5. Dorsal Fin Spine Ridge & Gill Accents
+      ctx.beginPath();
+      for (let i = 4; i <= 10; i++) {
+        const n = spine[i];
+        const swoop = Math.sin(((i - 4) / 6) * Math.PI) * (maxHalfGirth * 0.34);
+        const rx = n.x + n.nx * swoop * 0.35;
+        const ry = n.y + n.ny * swoop * 0.35;
+        if (i === 4) ctx.moveTo(rx, ry);
+        else ctx.lineTo(rx, ry);
+      }
+      ctx.strokeStyle = '#05060a';
+      ctx.lineWidth = Math.max(1.5, maxHalfGirth * 0.26);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      ctx.strokeStyle = '#9eff1a';
+      ctx.lineWidth = Math.max(0.9, maxHalfGirth * 0.11);
+      ctx.stroke();
+
+      // Eyes near snout
+      const eyeNode = spine[2];
+      if (eyeNode) {
+        const eyeOffset = sharkHalfWidth(eyeNode.s) * maxHalfGirth * 0.72;
+        const eyeR = Math.max(1.2, maxHalfGirth * 0.16);
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.arc(
+            eyeNode.x + eyeNode.nx * side * eyeOffset,
+            eyeNode.y + eyeNode.ny * side * eyeOffset,
+            eyeR,
+            0,
+            Math.PI * 2
+          );
+          ctx.fillStyle = '#05060a';
+          ctx.fill();
+        }
+      }
+
+      return tailTip;
+    };
 
     const tick = (now: number) => {
       rafId = requestAnimationFrame(tick);
-      const dt = Math.min(0.04, Math.max(0.001, (now - lastNow) / 1000));
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
-      if (paused) return;
 
-      const st = animStateRef.current;
-      st.time += dt;
+      const st = simRef.current;
+      if (!paused) {
+        st.time += dt;
 
-      const diff = st.targetU - st.u;
-      if (Math.abs(diff) > 0.001) {
-        st.dir = diff >= 0 ? 1 : -1;
-      }
-      const speed = Math.min(1, dt * 3.6);
-      st.u += diff * speed;
+        const diff = st.targetU - st.u;
+        if (Math.abs(diff) > 0.004) {
+          st.dir = diff > 0 ? 1 : -1;
+        }
+        // Critically damped smooth spring motion along spline
+        const stiffness = 8.5;
+        const damping = 5.2;
+        const accel = diff * stiffness - st.vel * damping;
+        st.vel += accel * dt;
+        st.u = Math.max(0.05, Math.min(0.95, st.u + st.vel * dt));
 
-      const pos = evalCurrentWave(st.u);
-      const heading = st.dir === 1 ? pos.angleDeg : pos.angleDeg + 180;
-      const flipY = st.dir === 1 ? 1 : -1;
-
-      if (sharkGroupRef.current) {
-        sharkGroupRef.current.setAttribute(
-          'transform',
-          `translate(${pos.x.toFixed(2)}, ${pos.y.toFixed(2)}) rotate(${heading.toFixed(
-            2
-          )}) scale(1, ${flipY})`
-        );
+        const speedNorm = Math.min(1, Math.abs(st.vel) * 3.4);
+        st.swimPhase += dt * (4.8 + speedNorm * 10.5);
       }
 
-      if (tailPathRef.current) {
-        const swimAmp = Math.abs(diff) > 0.02 ? 12 : 6.5;
-        const wag = Math.sin(st.time * (Math.abs(diff) > 0.02 ? 15 : 8.5)) * swimAmp;
-        tailPathRef.current.setAttribute(
-          'd',
-          `M -22 0 Q -34 ${(wag * 0.45).toFixed(1)} -48 ${(wag - 11).toFixed(
-            1
-          )} L -40 ${wag.toFixed(1)} L -48 ${(wag + 11).toFixed(1)} Q -34 ${(
-            wag * 0.45
-          ).toFixed(1)} -22 0 Z`
-        );
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      // Subtle architectural baseline grid hairlines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+      ctx.lineWidth = 1;
+      if (!isMobile) {
+        for (const frac of NODE_POSITIONS) {
+          const nx = Math.round(frac * width) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(nx, 0);
+          ctx.lineTo(nx, height);
+          ctx.stroke();
+        }
+      } else {
+        for (const frac of NODE_POSITIONS) {
+          const ny = Math.round(frac * height) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(0, ny);
+          ctx.lineTo(width, ny);
+          ctx.stroke();
+        }
       }
 
-      if (wakeRingRef.current) {
-        const pulse = 18 + ((st.time * 24) % 26);
-        const alpha = Math.max(0, 0.55 - (pulse - 18) / 48);
-        wakeRingRef.current.setAttribute('cx', pos.x.toFixed(1));
-        wakeRingRef.current.setAttribute('cy', pos.y.toFixed(1));
-        wakeRingRef.current.setAttribute('r', pulse.toFixed(1));
-        wakeRingRef.current.setAttribute('stroke-opacity', alpha.toFixed(2));
+      // Base Spline Track
+      const steps = 96;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const u = 0.04 + (i / steps) * 0.92;
+        const pt = evalTrackPoint(u, width, height, isMobile, st.time);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = 'rgba(228, 213, 183, 0.14)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Illuminated Progress Spline up to Shark Position
+      const progSteps = Math.max(4, Math.round(st.u * steps));
+      ctx.beginPath();
+      for (let i = 0; i <= progSteps; i++) {
+        const u = 0.04 + (i / progSteps) * Math.max(0.01, st.u - 0.04);
+        const pt = evalTrackPoint(u, width, height, isMobile, st.time);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      const progGrad = !isMobile
+        ? ctx.createLinearGradient(0, 0, Math.max(10, st.u * width), 0)
+        : ctx.createLinearGradient(0, 0, 0, Math.max(10, st.u * height));
+      progGrad.addColorStop(0, 'rgba(240, 212, 138, 0.2)');
+      progGrad.addColorStop(1, 'rgba(158, 255, 26, 0.85)');
+      ctx.strokeStyle = progGrad;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Milestone Beacons on the Spline
+      NODE_POSITIONS.forEach((nu, idx) => {
+        const pt = evalTrackPoint(nu, width, height, isMobile, st.time);
+        const isAct = idx === activePhase;
+        const isPassed = st.u >= nu - 0.02;
+
+        if (isAct) {
+          const pulse = (st.time * 0.85) % 1;
+          const ringR = 8 + pulse * 20;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(158, 255, 26, ${(1 - pulse) * 0.45})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isAct ? 6 : 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = isAct ? '#9eff1a' : isPassed ? '#f0d48a' : '#12151c';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = isAct ? '#ffffff' : 'rgba(228, 213, 183, 0.45)';
+        ctx.stroke();
+      });
+
+      // Wake Particles Update & Render
+      const speedNorm = Math.min(1, Math.abs(st.vel) * 3.4);
+      const tailPos = drawArticulatedShark(
+        st.u,
+        st.dir,
+        speedNorm,
+        st.swimPhase,
+        st.time
+      );
+
+      if (!paused && tailPos) {
+        st.emitAcc += dt * (10 + speedNorm * 26);
+        while (st.emitAcc >= 1) {
+          st.emitAcc -= 1;
+          const spread = (Math.random() - 0.5) * 8;
+          st.wake.push({
+            x: tailPos.x + tailPos.nx * spread,
+            y: tailPos.y + tailPos.ny * spread,
+            vx: -tailPos.tx * (10 + Math.random() * 18) + (Math.random() - 0.5) * 8,
+            vy: -tailPos.ty * (10 + Math.random() * 18) + (Math.random() - 0.5) * 8,
+            life: 0,
+            maxLife: 0.7 + Math.random() * 0.6,
+            size: 1 + Math.random() * 1.6,
+          });
+        }
       }
 
-      if (mobileSharkRef.current) {
-        const pct = st.u * 100;
-        mobileSharkRef.current.style.top = `calc(${pct.toFixed(2)}% - 18px)`;
-        mobileSharkRef.current.style.transform = `rotate(${st.dir === 1 ? 90 : -90}deg)`;
+      for (let i = st.wake.length - 1; i >= 0; i--) {
+        const p = st.wake[i];
+        if (!paused) {
+          p.life += dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        }
+        if (p.life >= p.maxLife) {
+          st.wake.splice(i, 1);
+          continue;
+        }
+        const alpha = (1 - p.life / p.maxLife) * 0.45;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(158, 255, 26, ${alpha.toFixed(3)})`;
+        ctx.fill();
       }
+
+      ctx.restore();
     };
 
     rafId = requestAnimationFrame(tick);
     return () => {
+      ro.disconnect();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [paused]);
+  }, [isMobile, paused, activePhase]);
 
-  const isMobile = metrics.tier === 'mobile';
+  const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const frac = isMobile
+      ? (e.clientY - rect.top) / Math.max(1, rect.height)
+      : (e.clientX - rect.left) / Math.max(1, rect.width);
+
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    NODE_POSITIONS.forEach((pos, idx) => {
+      const d = Math.abs(frac - pos);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = idx;
+      }
+    });
+    setLockedByUser(true);
+    setActivePhase(bestIdx);
+  };
 
   return (
     <div
       data-mas-scrollable="true"
-      className="flex h-full w-full flex-col overflow-y-auto px-2 pt-[76px] pb-2.5 sm:px-2.5 sm:pt-[80px] lg:px-3 lg:pt-[84px]"
+      className="flex h-full w-full flex-col overflow-y-auto px-3 pt-[76px] pb-4 sm:px-5 sm:pt-[82px] lg:px-6"
     >
-      <div className="flex w-full flex-1 flex-col">
-        {/* Centered Header + Date Selector Pills */}
-        <div className="mb-3 flex flex-col items-center gap-2 text-center">
-          <h2 className="font-['Syne'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            MAS Timeline
-          </h2>
+      <div className="flex w-full flex-1 flex-col justify-between gap-4">
+        {/* Editorial Header & Quick Date Switcher */}
+        <div className="flex flex-col justify-between gap-3 border-b border-white/[0.08] pb-3.5 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-medium tracking-[0.04em] text-[#e4d5b7]/75">
+              Schedule of Events — January 2027
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl lg:text-[34px]">
+              MAS{' '}
+              <span className="font-editorial font-normal italic text-[#f0d48a]">
+                Timeline
+              </span>
+            </h2>
+          </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            {MAS_TIMELINE_MILESTONES.map((ms, idx) => (
-              <button
-                key={ms.id}
-                type="button"
-                onClick={() => {
-                  setLockedByUser(true);
-                  setActivePhase(idx);
-                }}
-                onMouseEnter={() => {
-                  setLockedByUser(true);
-                  setActivePhase(idx);
-                }}
-                onMouseLeave={() => setLockedByUser(false)}
-                className={`cursor-pointer rounded-full border px-3.5 py-1 font-sans text-xs font-medium transition-all ${
-                  activePhase === idx
-                    ? 'border-[#9eff1a] bg-[#9eff1a] font-semibold text-[#05060a] shadow-[0_0_16px_rgba(158,255,26,0.45)]'
-                    : 'border-white/15 bg-white/[0.03] text-[#e4d5b7] hover:border-[#f0d48a]/45'
-                }`}
-              >
-                {ms.date}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {MAS_TIMELINE_MILESTONES.map((ms, idx) => {
+              const active = activePhase === idx;
+              return (
+                <button
+                  key={ms.id}
+                  type="button"
+                  onClick={() => {
+                    setLockedByUser(true);
+                    setActivePhase(idx);
+                  }}
+                  className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs tabular-nums transition-colors ${
+                    active
+                      ? 'border-white bg-white font-semibold text-[#05060a]'
+                      : 'border-white/10 bg-[#0a0c10] font-normal text-zinc-400 hover:border-white/25 hover:text-white'
+                  }`}
+                >
+                  {ms.date}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* DESKTOP & TABLET: Swimming Shark Ocean Current + 3 Centered Milestone Cards */}
+        {/* Unified Timeline Frame: Undistorted HiDPI Shark Canvas + Aligned Milestone Stages */}
         {!isMobile ? (
-          <div className="relative flex w-full flex-1 flex-col gap-3">
-            <div className="relative min-h-[140px] w-full flex-[0.42] overflow-hidden rounded-2xl border border-[#f0d48a]/20 bg-gradient-to-b from-[#080c15]/90 via-[#060911]/95 to-[#080c15]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <svg
-                viewBox="0 0 1000 210"
-                className="h-full w-full"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient id="mas-current-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#f0d48a" stopOpacity="0.35" />
-                    <stop offset="50%" stopColor="#9eff1a" stopOpacity="0.9" />
-                    <stop offset="100%" stopColor="#f0d48a" stopOpacity="0.35" />
-                  </linearGradient>
-                  <linearGradient id="mas-shark-body-grad" x1="100%" y1="0%" x2="0%" y2="0%">
-                    <stop offset="0%" stopColor="#ffffff" />
-                    <stop offset="45%" stopColor="#e4d5b7" />
-                    <stop offset="100%" stopColor="#9eff1a" />
-                  </linearGradient>
-                  <filter id="mas-shark-glow" x="-40%" y="-40%" width="180%" height="180%">
-                    <feGaussianBlur stdDeviation="4" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
+          <div className="flex w-full flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0c10]/92">
+            {/* Top Horizontal HiDPI Shark Horizon Track */}
+            <div
+              ref={containerRef}
+              onClick={handleCanvasClick}
+              onMouseLeave={() => setLockedByUser(false)}
+              className="relative min-h-[165px] w-full flex-[0.45] cursor-pointer border-b border-white/[0.08] bg-gradient-to-b from-[#07090e] via-[#090c12] to-[#0a0c10]"
+            >
+              <canvas
+                ref={canvasRef}
+                className="block h-full w-full"
+                aria-label="Interactive Million At Stake shark timeline track"
+              />
 
-                {[45, 105, 165].map((gy) => (
-                  <line
-                    key={gy}
-                    x1="0"
-                    y1={gy}
-                    x2="1000"
-                    y2={gy}
-                    stroke="rgba(240,212,138,0.07)"
-                    strokeDasharray="6 8"
-                  />
-                ))}
-
-                <path
-                  ref={progressGlowRef}
-                  fill="none"
-                  stroke="url(#mas-current-grad)"
-                  strokeWidth="3.8"
-                  filter="url(#mas-shark-glow)"
-                />
-
-                {NODE_US.map((u, idx) => {
-                  const pt = evalCurrentWave(u);
+              {/* Crisp HTML Date Anchors aligned at 1/6, 3/6, 5/6 */}
+              <div className="pointer-events-none absolute inset-x-0 top-3.5 grid grid-cols-3 text-center">
+                {MAS_TIMELINE_MILESTONES.map((ms, idx) => {
                   const isAct = activePhase === idx;
-                  const ms = MAS_TIMELINE_MILESTONES[idx];
                   return (
-                    <g
-                      key={ms.id}
-                      className="cursor-pointer"
-                      onClick={() => {
-                        setLockedByUser(true);
-                        setActivePhase(idx);
-                      }}
-                      onMouseEnter={() => {
-                        setLockedByUser(true);
-                        setActivePhase(idx);
-                      }}
-                      onMouseLeave={() => setLockedByUser(false)}
-                    >
-                      {isAct && (
-                        <circle
-                          cx={pt.x}
-                          cy={pt.y}
-                          r="26"
-                          fill="rgba(158, 255, 26, 0.14)"
-                          stroke="#9eff1a"
-                          strokeWidth="1.4"
-                          strokeDasharray="4 3"
-                        />
-                      )}
-                      <circle
-                        cx={pt.x}
-                        cy={pt.y}
-                        r={isAct ? 12 : 9}
-                        fill={isAct ? '#9eff1a' : '#090d16'}
-                        stroke={isAct ? '#ffffff' : '#f0d48a'}
-                        strokeWidth="2.2"
-                      />
-                      <text
-                        x={pt.x}
-                        y={pt.y > 108 ? pt.y - 24 : pt.y + 32}
-                        textAnchor="middle"
-                        fill={isAct ? '#9eff1a' : '#e4d5b7'}
-                        fontSize="13"
-                        fontFamily="JetBrains Mono, monospace"
-                        fontWeight="600"
+                    <div key={ms.id} className="flex flex-col items-center">
+                      <span
+                        className={`font-mono text-[11px] tracking-[0.06em] transition-colors ${
+                          isAct ? 'font-semibold text-[#9eff1a]' : 'text-zinc-500'
+                        }`}
                       >
-                        {ms.date.toUpperCase()}
-                      </text>
-                    </g>
+                        STAGE 0{idx + 1} — {ms.date.toUpperCase()}
+                      </span>
+                    </div>
                   );
                 })}
-
-                <circle
-                  ref={wakeRingRef}
-                  cx="200"
-                  cy="105"
-                  r="20"
-                  fill="none"
-                  stroke="#9eff1a"
-                  strokeWidth="1.5"
-                />
-
-                <g ref={sharkGroupRef} filter="url(#mas-shark-glow)">
-                  <path
-                    d="M 4 -6 Q -6 -26 -18 -30 Q -12 -15 -8 -5 Z"
-                    fill="#e4d5b7"
-                    opacity="0.92"
-                  />
-                  <path
-                    d="M 4 6 Q -6 26 -18 30 Q -12 15 -8 5 Z"
-                    fill="#e4d5b7"
-                    opacity="0.92"
-                  />
-                  <path d="M -14 -4 L -22 -13 L -19 -3 Z" fill="#e4d5b7" opacity="0.75" />
-                  <path d="M -14 4 L -22 13 L -19 3 Z" fill="#e4d5b7" opacity="0.75" />
-                  <path
-                    ref={tailPathRef}
-                    d="M -22 0 L -46 -11 L -39 0 L -46 11 Z"
-                    fill="#9eff1a"
-                  />
-                  <path
-                    d="M 32 0 C 24 -9, 10 -12, -4 -10 C -14 -8, -22 -4, -25 0 C -22 4, -14 8, -4 10 C 10 12, 24 9, 32 0 Z"
-                    fill="url(#mas-shark-body-grad)"
-                    stroke="#ffffff"
-                    strokeWidth="0.8"
-                  />
-                  <path
-                    d="M 6 0 L -10 -4 L -15 0 L -10 4 Z"
-                    fill="#05060a"
-                    stroke="#9eff1a"
-                    strokeWidth="1"
-                  />
-                  <circle cx="20" cy="-5.2" r="1.9" fill="#05060a" />
-                  <circle cx="20.4" cy="-5.2" r="1.1" fill="#9eff1a" />
-                  <circle cx="20" cy="5.2" r="1.9" fill="#05060a" />
-                  <circle cx="20.4" cy="5.2" r="1.1" fill="#9eff1a" />
-                </g>
-              </svg>
+              </div>
             </div>
 
-            <div className="grid w-full flex-[0.58] grid-cols-3 gap-3">
+            {/* Bottom 3 Aligned Architectural Columns */}
+            <div className="grid flex-[0.55] grid-cols-3 gap-px bg-white/[0.08]">
               {MAS_TIMELINE_MILESTONES.map((ms, idx) => {
                 const isAct = activePhase === idx;
-                const Icon = PHASE_ICONS[idx % PHASE_ICONS.length];
                 return (
-                  <motion.div
+                  <div
                     key={ms.id}
                     onMouseEnter={() => {
                       setLockedByUser(true);
@@ -338,69 +661,59 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
                       setLockedByUser(true);
                       setActivePhase(idx);
                     }}
-                    animate={{
-                      y: isAct ? -4 : 0,
-                      scale: isAct ? 1.008 : 1,
-                    }}
-                    transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-                    className={`relative flex min-h-[190px] cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border p-5 text-center transition-colors ${
-                      isAct
-                        ? 'border-[#9eff1a]/85 bg-gradient-to-b from-[#111b15]/95 to-[#090d16]/95 shadow-[0_18px_44px_rgba(158,255,26,0.18)]'
-                        : 'border-[#e4d5b7]/16 bg-[#0a0e17]/85 hover:border-[#f0d48a]/45'
+                    className={`relative flex cursor-pointer flex-col justify-between p-5 transition-colors lg:p-7 ${
+                      isAct ? 'bg-[#0e1218]' : 'bg-[#0a0c10] hover:bg-[#0c0f14]'
                     }`}
                   >
+                    {/* Crisp 2px active top indicator */}
                     <span
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
-                        isAct
-                          ? 'border-[#9eff1a]/45 bg-[#9eff1a]/15 text-[#9eff1a]'
-                          : 'border-white/10 bg-white/[0.03] text-[#e4d5b7]'
+                      className={`absolute inset-x-0 top-0 h-[2px] transition-opacity ${
+                        isAct ? 'bg-[#9eff1a] opacity-100' : 'opacity-0'
                       }`}
-                    >
-                      <Icon className="h-4 w-4" />
-                    </span>
+                    />
 
-                    <div className="my-2">
-                      <div className="font-['Syne'] text-2xl font-extrabold text-[#f0d48a] lg:text-3xl">
-                        {ms.date}
+                    <div>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="tabular-nums text-2xl font-semibold tracking-[-0.03em] text-white lg:text-3xl">
+                          {ms.date}
+                        </span>
+                        <span className="font-mono text-xs text-[#e4d5b7]/50">
+                          0{idx + 1}
+                        </span>
                       </div>
-                      <h3 className="mt-1 font-sans text-base font-bold text-white lg:text-lg">
+
+                      <h3 className="mt-2.5 text-base font-medium tracking-[-0.01em] text-white lg:text-lg">
                         {ms.title}
                       </h3>
-                      <p className="mt-0.5 text-xs font-medium text-[#9eff1a]/85">
+                      <p className="mt-0.5 text-xs text-[#e4d5b7]/75">
                         {ms.subtitle}
                       </p>
                     </div>
 
-                    <p className="text-xs leading-relaxed text-white/75 lg:text-[13px]">
+                    <p className="mt-4 text-xs leading-relaxed text-zinc-400 lg:text-[13.5px]">
                       {ms.description}
                     </p>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
           </div>
         ) : (
-          /* MOBILE: Vertical Abyssal Current Rail */
-          <div className="relative flex w-full gap-3 pl-1">
-            <div className="relative w-8 flex-shrink-0">
-              <div className="absolute top-4 bottom-4 left-1/2 w-[2px] -translate-x-1/2 bg-gradient-to-b from-[#f0d48a] via-[#9eff1a] to-[#f0d48a]" />
-              <div
-                ref={mobileSharkRef}
-                className="absolute left-1/2 -ml-4 flex h-8 w-8 items-center justify-center transition-transform"
-              >
-                <svg viewBox="-35 -25 70 50" className="h-8 w-8 drop-shadow-[0_0_8px_#9eff1a]">
-                  <path d="M 4 -5 L -14 -20 L -8 -4 Z" fill="#e4d5b7" />
-                  <path d="M 4 5 L -14 20 L -8 4 Z" fill="#e4d5b7" />
-                  <path d="M -18 0 L -32 -9 L -27 0 L -32 9 Z" fill="#9eff1a" />
-                  <path
-                    d="M 24 0 C 16 -7, 4 -9, -18 0 C 4 9, 16 7, 24 0 Z"
-                    fill="#ffffff"
-                  />
-                </svg>
-              </div>
+          /* Mobile: True 1:1 HiDPI Vertical Shark Track on Left + 3 Clean Aligned Stages on Right */
+          <div className="flex w-full flex-1 overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0c10]/92">
+            <div
+              ref={containerRef}
+              onClick={handleCanvasClick}
+              className="relative w-18 shrink-0 cursor-pointer border-r border-white/[0.08] bg-[#07090e]"
+            >
+              <canvas
+                ref={canvasRef}
+                className="block h-full w-full"
+                aria-label="Interactive vertical shark timeline"
+              />
             </div>
 
-            <div className="flex flex-1 flex-col gap-2.5">
+            <div className="grid flex-1 grid-rows-3 divide-y divide-white/[0.08]">
               {MAS_TIMELINE_MILESTONES.map((ms, idx) => {
                 const isAct = activePhase === idx;
                 return (
@@ -411,19 +724,27 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
                       setLockedByUser(true);
                       setActivePhase(idx);
                     }}
-                    className={`flex w-full flex-col gap-1 rounded-2xl border p-3.5 text-left transition-all ${
-                      isAct
-                        ? 'border-[#9eff1a] bg-[#101914]/95 shadow-[0_0_22px_rgba(158,255,26,0.16)]'
-                        : 'border-white/12 bg-[#0a0e17]/85'
+                    className={`relative flex w-full cursor-pointer flex-col justify-center px-4 py-3.5 text-left transition-colors ${
+                      isAct ? 'bg-[#0e1218]' : 'bg-[#0a0c10]'
                     }`}
                   >
-                    <span className="font-['Syne'] text-lg font-extrabold text-[#f0d48a]">
-                      {ms.date}
-                    </span>
-                    <div className="font-sans text-sm font-bold text-white">
+                    <span
+                      className={`absolute inset-y-0 left-0 w-[2px] ${
+                        isAct ? 'bg-[#9eff1a]' : 'bg-transparent'
+                      }`}
+                    />
+                    <div className="flex items-baseline justify-between">
+                      <span className="tabular-nums text-base font-semibold tracking-[-0.02em] text-white">
+                        {ms.date}
+                      </span>
+                      <span className="font-mono text-[11px] text-[#e4d5b7]/50">
+                        0{idx + 1}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-sm font-medium text-zinc-100">
                       {ms.title}
                     </div>
-                    <p className="text-xs leading-relaxed text-white/70">
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-400">
                       {ms.description}
                     </p>
                   </button>
