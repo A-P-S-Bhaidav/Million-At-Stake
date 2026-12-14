@@ -8,6 +8,9 @@ import {
   createRegistration,
   uploadPitchDeckDocument,
 } from '../lib/registrationsRepo.ts';
+import { verifyPitchDeckLink, type LinkAccessStatus } from '../lib/linkAccess.ts';
+
+type DeckLinkCheckState = 'idle' | 'checking' | LinkAccessStatus;
 
 function normalizeOptionalUrl(raw: string): string {
   const trimmed = raw.trim();
@@ -30,6 +33,9 @@ export default function RegistrationSection() {
   const [pitchDeckDriveUrl, setPitchDeckDriveUrl] = useState('');
   const [pitchDeckFile, setPitchDeckFile] = useState<File | null>(null);
   const [basedOutOf, setBasedOutOf] = useState('');
+  const [deckLinkCheck, setDeckLinkCheck] = useState<DeckLinkCheckState>('idle');
+  const [deckLinkProvider, setDeckLinkProvider] = useState<'google' | 'other'>('google');
+  const lastCheckedDeckUrl = useRef('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -111,6 +117,53 @@ export default function RegistrationSection() {
     return nextErrors;
   };
 
+  /**
+   * Confirms the pitch deck link opens for someone outside the applicant's
+   * account. Returns false when the link is definitely restricted or missing.
+   */
+  const runDeckLinkCheck = async (rawUrl: string): Promise<boolean> => {
+    const normalized = normalizeOptionalUrl(rawUrl);
+    if (!normalized) return false;
+    try {
+      new URL(normalized);
+    } catch {
+      return false;
+    }
+
+    lastCheckedDeckUrl.current = normalized;
+    setDeckLinkCheck('checking');
+    const result = await verifyPitchDeckLink(normalized);
+
+    // Ignore stale results if the applicant edited the link meanwhile.
+    if (lastCheckedDeckUrl.current !== normalized) return true;
+
+    setDeckLinkCheck(result.status);
+    setDeckLinkProvider(result.provider);
+
+    if (result.status === 'private') {
+      setErrors((p) => ({
+        ...p,
+        pitchDeck:
+          'This link is restricted, so our reviewers cannot open it. Change its sharing to "Anyone with the link" using the steps below.',
+      }));
+      return false;
+    }
+    if (result.status === 'not_found') {
+      setErrors((p) => ({
+        ...p,
+        pitchDeck:
+          'This link does not open a file. It may be mistyped or deleted. Copy the link again from Google Drive.',
+      }));
+      return false;
+    }
+    if (result.status === 'invalid') {
+      setErrors((p) => ({ ...p, pitchDeck: 'Enter a valid pitch deck link.' }));
+      return false;
+    }
+    setErrors((p) => ({ ...p, pitchDeck: '' }));
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitError(null);
@@ -122,6 +175,18 @@ export default function RegistrationSection() {
     }
 
     setIsSubmitting(true);
+
+    if (pitchDeckType === 'drive_link') {
+      const accessible = await runDeckLinkCheck(pitchDeckDriveUrl);
+      if (!accessible) {
+        setIsSubmitting(false);
+        document
+          .getElementById('reg-pitch-drive')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
+
     try {
       let finalDeckUrl = '';
       let finalDeckFilename = '';
@@ -181,6 +246,8 @@ export default function RegistrationSection() {
     setPitchDeckDriveUrl('');
     setPitchDeckFile(null);
     setBasedOutOf('');
+    setDeckLinkCheck('idle');
+    lastCheckedDeckUrl.current = '';
     setErrors({});
     setSubmitError(null);
     setCreatedRecord(null);
@@ -566,11 +633,20 @@ export default function RegistrationSection() {
                       value={pitchDeckDriveUrl}
                       onChange={(e) => {
                         setPitchDeckDriveUrl(e.target.value);
+                        lastCheckedDeckUrl.current = '';
+                        setDeckLinkCheck('idle');
                         if (errors.pitchDeck)
                           setErrors((p) => ({ ...p, pitchDeck: '' }));
                       }}
+                      onBlur={() => {
+                        const normalized = normalizeOptionalUrl(pitchDeckDriveUrl);
+                        if (normalized && normalized !== lastCheckedDeckUrl.current) {
+                          void runDeckLinkCheck(pitchDeckDriveUrl);
+                        }
+                      }}
                       aria-invalid={Boolean(errors.pitchDeck)}
-                      placeholder="https://drive.google.com/file/d/... (Ensure link view access is enabled)"
+                      aria-describedby="reg-pitch-drive-status"
+                      placeholder="https://drive.google.com/file/d/... (sharing must be set to Anyone with the link)"
                       className={inputBaseClass}
                     />
                   ) : (
@@ -612,6 +688,88 @@ export default function RegistrationSection() {
                   {errors.pitchDeck && (
                     <p className="text-xs text-red-400">{errors.pitchDeck}</p>
                   )}
+
+                  {pitchDeckType === 'drive_link' && (
+                    <div id="reg-pitch-drive-status" aria-live="polite">
+                      {deckLinkCheck === 'checking' && (
+                        <p className="text-xs text-zinc-400">
+                          Checking that reviewers can open this link...
+                        </p>
+                      )}
+                      {deckLinkCheck === 'public' && !errors.pitchDeck && (
+                        <p className="text-xs text-[#9eff1a]">
+                          Link is accessible. Reviewers will be able to open your pitch deck.
+                        </p>
+                      )}
+                      {deckLinkCheck === 'unknown' && !errors.pitchDeck && (
+                        <p className="text-xs text-amber-300/90">
+                          We could not verify this link automatically. Please make sure its
+                          sharing is set to &ldquo;Anyone with the link&rdquo; before submitting.
+                        </p>
+                      )}
+
+                      {deckLinkCheck === 'private' && (
+                        <div className="mt-1 rounded-lg border border-amber-400/30 bg-amber-950/20 p-4">
+                          <p className="text-sm font-medium text-amber-200">
+                            Your pitch deck link is private
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-zinc-300">
+                            Only people you have personally invited can open it right now.
+                            Make it viewable by link, then paste it again:
+                          </p>
+
+                          {deckLinkProvider === 'google' ? (
+                            <ol className="mt-3 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-zinc-300 marker:text-zinc-500">
+                              <li>Open the pitch deck in Google Drive, Docs, or Slides.</li>
+                              <li>
+                                Click the <span className="font-medium text-white">Share</span>{' '}
+                                button (top-right corner). In Drive, you can also right-click
+                                the file and choose <span className="font-medium text-white">Share</span>.
+                              </li>
+                              <li>
+                                Under <span className="font-medium text-white">General access</span>,
+                                change <span className="font-medium text-white">Restricted</span> to{' '}
+                                <span className="font-medium text-white">Anyone with the link</span>.
+                              </li>
+                              <li>
+                                Keep the role on the right set to{' '}
+                                <span className="font-medium text-white">Viewer</span>.
+                              </li>
+                              <li>
+                                Click <span className="font-medium text-white">Copy link</span>, then{' '}
+                                <span className="font-medium text-white">Done</span>.
+                              </li>
+                              <li>Paste the link into the field above and check it again.</li>
+                            </ol>
+                          ) : (
+                            <ol className="mt-3 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-zinc-300 marker:text-zinc-500">
+                              <li>Open the file&rsquo;s sharing settings in your storage service.</li>
+                              <li>
+                                Allow access for{' '}
+                                <span className="font-medium text-white">anyone with the link</span>{' '}
+                                (view only), with no sign-in required.
+                              </li>
+                              <li>Copy the new link, paste it above, and check it again.</li>
+                            </ol>
+                          )}
+
+                          <p className="mt-3 text-[11px] text-zinc-500">
+                            If your organisation&rsquo;s Google Workspace blocks sharing outside
+                            the organisation, switch to{' '}
+                            <span className="text-zinc-300">Upload Document</span> above instead.
+                          </p>
+
+                          <button
+                            type="button"
+                            onClick={() => void runDeckLinkCheck(pitchDeckDriveUrl)}
+                            className="mt-3 cursor-pointer rounded-md border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-white/35"
+                          >
+                            I&rsquo;ve updated sharing — check again
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -626,7 +784,11 @@ export default function RegistrationSection() {
                 disabled={isSubmitting}
                 className="cursor-pointer rounded-lg bg-[#9eff1a] px-6 py-2.5 text-xs font-semibold text-[#05060a] transition-colors hover:bg-[#b5ff4d] disabled:cursor-not-allowed disabled:opacity-55"
               >
-                {isSubmitting ? 'Submitting Application...' : 'Submit Application'}
+                {isSubmitting
+                  ? deckLinkCheck === 'checking'
+                    ? 'Verifying pitch deck link...'
+                    : 'Submitting Application...'
+                  : 'Submit Application'}
               </button>
             </div>
           </form>

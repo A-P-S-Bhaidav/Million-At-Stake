@@ -1,9 +1,29 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { checkLinkAccess } from './api/check-link-access.ts';
+
+/**
+ * Serves the same /api/check-link-access endpoint during `npm run dev`
+ * that Vercel serves in production from api/check-link-access.ts.
+ */
+function linkAccessDevApi(): Plugin {
+  return {
+    name: 'mas-link-access-dev-api',
+    configureServer(server) {
+      server.middlewares.use('/api/check-link-access', async (req, res) => {
+        const requestUrl = new URL(req.url ?? '', 'http://localhost');
+        const result = await checkLinkAccess(requestUrl.searchParams.get('url') ?? '');
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(JSON.stringify(result));
+      });
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), linkAccessDevApi()],
   server: {
     host: true,
     port: 5173,
