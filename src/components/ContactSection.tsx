@@ -67,16 +67,13 @@ export default function ContactSection({
                     />
                   </div>
 
-                  {/* Full Name & Designation */}
+                  {/* Full Name */}
                   <h4 className="mt-3.5 text-base font-semibold tracking-[-0.015em] text-white sm:text-lg">
                     {person.name}
                   </h4>
-                  <p className="mt-0.5 text-xs text-[#e4d5b7]/70">
-                    Coordinator, E-Cell IIT Kharagpur
-                  </p>
 
                   {/* Direct Clickable Email & Phone */}
-                  <div className="mt-3 flex flex-col items-center gap-1 text-xs sm:text-[13px]">
+                  <div className="mt-2 flex flex-col items-center gap-1 text-xs sm:text-[13px]">
                     <a
                       href={`mailto:${person.email}`}
                       className="font-normal text-zinc-300 underline-offset-4 transition-colors hover:text-[#9eff1a] hover:underline"
