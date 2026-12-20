@@ -102,8 +102,7 @@ export default function ContactSection({
                 Indian Institute of Technology Kharagpur
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-zinc-400 sm:text-[13px]">
-                Entrepreneurship Cell, IIT Kharagpur Campus, Kharagpur, West Bengal
-                721302, India
+                IIT Kharagpur Campus, Kharagpur, West Bengal 721302, India
               </p>
             </div>
 
