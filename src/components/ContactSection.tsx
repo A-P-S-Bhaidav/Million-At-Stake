@@ -40,9 +40,9 @@ export default function ContactSection({
 
         {/* Main 12-Column Architectural Contact Grid */}
         <div className="grid w-full flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
-          {/* Left 7 Cols: 4 Event Coordinators in 1px Hairline Matrix */}
-          <div className="flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0c10]/92 lg:col-span-7">
-            <div className="border-b border-white/[0.08] px-5 py-3.5">
+          {/* Left 8 Cols: 4 Event Coordinators with Prominent Centered Circular Portraits */}
+          <div className="flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0c10]/92 lg:col-span-8">
+            <div className="border-b border-white/[0.08] px-5 py-3">
               <h3 className="text-xs font-medium tracking-[0.04em] text-[#e4d5b7]">
                 Million At Stake Coordinators
               </h3>
@@ -52,55 +52,51 @@ export default function ContactSection({
               {MAS_COORDINATORS.map((person) => (
                 <div
                   key={person.id}
-                  className="flex flex-col justify-between bg-[#0a0c10] p-5 transition-colors hover:bg-[#0e1117] sm:p-6"
+                  className="group flex flex-col items-center justify-center bg-[#0a0c10] px-5 py-5 text-center transition-colors hover:bg-[#0e1117] sm:px-6 sm:py-6"
                 >
-                  <div className="flex items-center gap-4">
+                  {/* Large High-Visibility Circular Portrait */}
+                  <div className="relative rounded-full p-1 ring-1 ring-[#e4d5b7]/25 transition-all duration-300 group-hover:ring-[#9eff1a]/60">
                     <img
                       src={person.photo}
                       alt={`${person.name} — Million At Stake Coordinator, E-Cell IIT Kharagpur`}
-                      width={160}
-                      height={160}
+                      width={256}
+                      height={256}
                       loading="lazy"
                       decoding="async"
-                      className="h-16 w-16 shrink-0 aspect-square rounded-full border border-white/15 object-cover sm:h-20 sm:w-20"
+                      className="h-28 w-28 shrink-0 aspect-square rounded-full object-cover shadow-[0_12px_32px_rgba(0,0,0,0.65)] sm:h-32 sm:w-32 xl:h-36 xl:w-36"
                     />
-                    <div className="min-w-0">
-                      <h4 className="text-lg font-medium tracking-[-0.02em] text-white">
-                        {person.name}
-                      </h4>
-                      <p className="mt-0.5 text-xs text-zinc-500">
-                        Entrepreneurship Cell, IIT Kharagpur
-                      </p>
-                    </div>
                   </div>
 
-                  <div className="mt-5 space-y-2.5 border-t border-white/[0.06] pt-3.5 text-xs">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-[11px] text-zinc-500">Email</span>
-                      <a
-                        href={`mailto:${person.email}`}
-                        className="break-all font-normal text-zinc-200 transition-colors hover:text-[#9eff1a]"
-                      >
-                        {person.email}
-                      </a>
-                    </div>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-[11px] text-zinc-500">Phone</span>
-                      <a
-                        href={`tel:${person.phone.replace(/\s+/g, '')}`}
-                        className="tabular-nums font-normal text-zinc-200 transition-colors hover:text-[#f0d48a]"
-                      >
-                        {person.phone}
-                      </a>
-                    </div>
+                  {/* Full Name & Designation */}
+                  <h4 className="mt-3.5 text-base font-semibold tracking-[-0.015em] text-white sm:text-lg">
+                    {person.name}
+                  </h4>
+                  <p className="mt-0.5 text-xs text-[#e4d5b7]/70">
+                    Coordinator, E-Cell IIT Kharagpur
+                  </p>
+
+                  {/* Direct Clickable Email & Phone */}
+                  <div className="mt-3 flex flex-col items-center gap-1 text-xs sm:text-[13px]">
+                    <a
+                      href={`mailto:${person.email}`}
+                      className="font-normal text-zinc-300 underline-offset-4 transition-colors hover:text-[#9eff1a] hover:underline"
+                    >
+                      {person.email}
+                    </a>
+                    <a
+                      href={`tel:${person.phone.replace(/\s+/g, '')}`}
+                      className="tabular-nums font-medium text-zinc-400 transition-colors hover:text-[#f0d48a]"
+                    >
+                      {person.phone}
+                    </a>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right 5 Cols: Campus Address, Key Schedule Ledger, and Direct Registration */}
-          <div className="flex flex-col justify-between divide-y divide-white/[0.08] overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0c10]/92 lg:col-span-5">
+          {/* Right 4 Cols: Campus Address, Key Schedule Ledger, and Direct Registration */}
+          <div className="flex flex-col justify-between divide-y divide-white/[0.08] overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0c10]/92 lg:col-span-4">
             <div className="p-5 sm:p-6">
               <span className="text-xs font-medium text-[#e4d5b7]">
                 Campus Venue
@@ -119,16 +115,16 @@ export default function ContactSection({
                 Summit Schedule
               </span>
               <dl className="mt-3 divide-y divide-white/[0.06] text-xs sm:text-[13px]">
-                <div className="flex items-center justify-between py-2.5">
-                  <dt className="text-zinc-400">Startup Registration Deadline</dt>
+                <div className="flex items-center justify-between gap-2 py-2.5">
+                  <dt className="text-zinc-400">Registration Deadline</dt>
                   <dd className="tabular-nums font-medium text-white">10th January</dd>
                 </div>
-                <div className="flex items-center justify-between py-2.5">
+                <div className="flex items-center justify-between gap-2 py-2.5">
                   <dt className="text-zinc-400">Online Investor Session</dt>
                   <dd className="tabular-nums font-medium text-white">23rd January</dd>
                 </div>
-                <div className="flex items-center justify-between py-2.5">
-                  <dt className="text-zinc-400">MAS Final Round (On-Campus)</dt>
+                <div className="flex items-center justify-between gap-2 py-2.5">
+                  <dt className="text-zinc-400">MAS Final Round</dt>
                   <dd className="tabular-nums font-medium text-[#9eff1a]">
                     14th February
                   </dd>

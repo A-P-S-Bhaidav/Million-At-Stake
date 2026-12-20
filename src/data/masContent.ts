@@ -288,28 +288,28 @@ export const MAS_FUNDED_STARTUPS: MasFundedStartup[] = [
 export const MAS_COORDINATORS: MasCoordinator[] = [
   {
     id: 'rajveer',
-    name: 'Rajveer',
+    name: 'Rajveer Patel',
     email: 'rajveer.patel@ecell-iitkgp.co.in',
     phone: '+91 95224 85603',
     photo: '/coordinators/rajveer.jpg',
   },
   {
     id: 'palak',
-    name: 'Palak',
+    name: 'Palak Suthar',
     email: 'palak.suthar@ecell-iitkgp.co.in',
     phone: '+91 93064 69329',
     photo: '/coordinators/palak.jpg',
   },
   {
     id: 'krishna',
-    name: 'Krishna',
+    name: 'Krishna Gadhave',
     email: 'krishna.gadhave@ecell-iitkgp.co.in',
     phone: '+91 88560 56633',
     photo: '/coordinators/krishna.jpg',
   },
   {
     id: 'ritesh',
-    name: 'Ritesh',
+    name: 'Ritesh Torne',
     email: 'ritesh.torne@ecell-iitkgp.co.in',
     phone: '+91 86239 71477',
     photo: '/coordinators/ritesh.jpg',
