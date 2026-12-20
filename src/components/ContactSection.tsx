@@ -54,13 +54,22 @@ export default function ContactSection({
                   key={person.id}
                   className="flex flex-col justify-between bg-[#0a0c10] p-5 transition-colors hover:bg-[#0e1117] sm:p-6"
                 >
-                  <div>
-                    <h4 className="text-lg font-medium tracking-[-0.02em] text-white">
-                      {person.name}
-                    </h4>
-                    <p className="mt-0.5 text-xs text-zinc-500">
-                      Entrepreneurship Cell, IIT Kharagpur
-                    </p>
+                  <div className="flex items-center gap-4">
+                    <img
+                      src={person.photo}
+                      alt={person.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-16 w-16 shrink-0 aspect-square rounded-full border border-white/15 object-cover sm:h-20 sm:w-20"
+                    />
+                    <div className="min-w-0">
+                      <h4 className="text-lg font-medium tracking-[-0.02em] text-white">
+                        {person.name}
+                      </h4>
+                      <p className="mt-0.5 text-xs text-zinc-500">
+                        Entrepreneurship Cell, IIT Kharagpur
+                      </p>
+                    </div>
                   </div>
 
                   <div className="mt-5 space-y-2.5 border-t border-white/[0.06] pt-3.5 text-xs">
@@ -110,16 +119,16 @@ export default function ContactSection({
               <dl className="mt-3 divide-y divide-white/[0.06] text-xs sm:text-[13px]">
                 <div className="flex items-center justify-between py-2.5">
                   <dt className="text-zinc-400">Startup Registration Deadline</dt>
-                  <dd className="tabular-nums font-medium text-white">10 January</dd>
+                  <dd className="tabular-nums font-medium text-white">10th January</dd>
                 </div>
                 <div className="flex items-center justify-between py-2.5">
                   <dt className="text-zinc-400">Online Investor Session</dt>
-                  <dd className="tabular-nums font-medium text-white">23 January</dd>
+                  <dd className="tabular-nums font-medium text-white">23rd January</dd>
                 </div>
                 <div className="flex items-center justify-between py-2.5">
                   <dt className="text-zinc-400">MAS Final Round (On-Campus)</dt>
                   <dd className="tabular-nums font-medium text-[#9eff1a]">
-                    31 January
+                    14th February
                   </dd>
                 </div>
               </dl>

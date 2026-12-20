@@ -576,7 +576,7 @@ export default function SharkTimelineSection({ metrics, paused }: SharkTimelineP
         <div className="flex flex-col justify-between gap-3 border-b border-white/[0.08] pb-3.5 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-medium tracking-[0.04em] text-[#e4d5b7]/75">
-              Schedule of Events — January 2027
+              Schedule of Events — GES 2027
             </p>
             <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl lg:text-[34px]">
               MAS{' '}

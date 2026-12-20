@@ -37,6 +37,7 @@ export interface MasCoordinator {
   name: string;
   email: string;
   phone: string;
+  photo: string;
 }
 
 export interface MasPhotoItem {
@@ -130,7 +131,7 @@ export const MAS_TIMELINE_MILESTONES: MasTimelineMilestone[] = [
   {
     id: 3,
     code: '03',
-    date: '31st January',
+    date: '14th February',
     title: 'MAS Final Round',
     subtitle: 'On-Campus Live Finale at IIT Kharagpur',
     description:
@@ -290,24 +291,28 @@ export const MAS_COORDINATORS: MasCoordinator[] = [
     name: 'Rajveer',
     email: 'rajveer.patel@ecell-iitkgp.co.in',
     phone: '+91 95224 85603',
+    photo: '/coordinators/rajveer.jpg',
   },
   {
     id: 'palak',
     name: 'Palak',
     email: 'palak.suthar@ecell-iitkgp.co.in',
     phone: '+91 93064 69329',
+    photo: '/coordinators/palak.jpg',
   },
   {
     id: 'krishna',
     name: 'Krishna',
     email: 'krishna.gadhave@ecell-iitkgp.co.in',
     phone: '+91 88560 56633',
+    photo: '/coordinators/krishna.jpg',
   },
   {
     id: 'ritesh',
     name: 'Ritesh',
     email: 'ritesh.torne@ecell-iitkgp.co.in',
     phone: '+91 86239 71477',
+    photo: '/coordinators/ritesh.jpg',
   },
 ];
 
