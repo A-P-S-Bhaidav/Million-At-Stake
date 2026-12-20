@@ -1,0 +1,19 @@
+{
+  "name": "Million At Stake (MAS) — Entrepreneurship Cell, IIT Kharagpur",
+  "short_name": "MAS IIT KGP",
+  "description": "Million At Stake (MAS) is Entrepreneurship Cell, IIT Kharagpur's flagship Shark Tank-style live startup pitching and on-the-spot VC/angel funding arena at Global Entrepreneurship Summit 2027.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/mas-logo-favicon.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

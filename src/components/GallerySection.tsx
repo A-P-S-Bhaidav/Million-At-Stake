@@ -59,7 +59,10 @@ function TiltPhotoFrame({
       <img
         src={photo.src}
         alt={photo.alt}
+        width={1280}
+        height={853}
         loading="lazy"
+        decoding="async"
         className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
       />
       <div
@@ -245,7 +248,10 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                         <img
                           src={photo.src}
                           alt={photo.alt}
+                          width={640}
+                          height={427}
                           loading="lazy"
+                          decoding="async"
                           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                         <div
@@ -306,7 +312,10 @@ export default function GallerySection({ metrics, paused }: GallerySectionProps)
                   <img
                     src={photo.src}
                     alt={photo.alt}
+                    width={640}
+                    height={480}
                     loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div

@@ -39,7 +39,9 @@ export default function Navbar({
           >
             <img
               src="/mas-logo.png"
-              alt="Million At Stake"
+              alt="Million At Stake — Entrepreneurship Cell, IIT Kharagpur"
+              width={180}
+              height={32}
               className="h-7 w-auto object-contain sm:h-7.5"
             />
           </button>

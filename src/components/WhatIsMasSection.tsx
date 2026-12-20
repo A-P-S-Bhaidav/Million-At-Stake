@@ -101,6 +101,8 @@ export default function WhatIsMasSection({ onNavigateToRegister }: WhatIsMasSect
                 <img
                   src={photo.src}
                   alt={photo.alt}
+                  width={1280}
+                  height={853}
                   loading="lazy"
                   decoding="async"
                   className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"

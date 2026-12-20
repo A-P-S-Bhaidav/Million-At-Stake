@@ -4,6 +4,8 @@ import Mas3DScene, { type Mas3DSceneHandle } from './components/Mas3DScene.tsx';
 import GlassShatterTransition from './components/GlassShatterTransition.tsx';
 import PageRoadHomePage from './components/PageRoadHomePage.tsx';
 import AdminPortal from './components/admin/AdminPortal.tsx';
+import SeoCrawlableContent from './components/SeoCrawlableContent.tsx';
+import { syncSeoHead } from './lib/seoHead.ts';
 
 import './styles/pageRoad.css';
 
@@ -26,28 +28,31 @@ function isDirectHomeRequested(): boolean {
 export default function App() {
   const metrics = useViewportTier();
 
-  // Dynamically enforce Tab Title & bust browser favicon cache (even across HMR without hard refresh!)
-  useEffect(() => {
-    document.title = 'MAS — Million At Stake | Entrepreneurship Cell, IIT Kharagpur';
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(isPathnameAdmin);
 
+  // Sync canonical URL, OG image URLs, title, and robots directives (/admin -> noindex)
+  useEffect(() => {
+    syncSeoHead(isAdminRoute);
+  }, [isAdminRoute]);
+
+  // Bust browser favicon cache across HMR without dropping static SEO tags
+  useEffect(() => {
     const existingIcons = document.querySelectorAll(
-      'link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]'
+      'link[rel="icon"], link[rel="shortcut icon"]'
     );
     existingIcons.forEach((el) => el.parentNode?.removeChild(el));
 
     const pngIcon = document.createElement('link');
     pngIcon.rel = 'icon';
     pngIcon.type = 'image/png';
-    pngIcon.href = `/mas-logo-favicon.png?v=${Date.now()}`;
+    pngIcon.href = `/mas-logo-favicon.png?v=4`;
     document.head.appendChild(pngIcon);
 
     const shortcutIcon = document.createElement('link');
     shortcutIcon.rel = 'shortcut icon';
-    shortcutIcon.href = `/favicon.ico?v=${Date.now()}`;
+    shortcutIcon.href = `/favicon.ico?v=4`;
     document.head.appendChild(shortcutIcon);
   }, []);
-
-  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(isPathnameAdmin);
 
   // Phases: 'landing' -> 'shattering' -> 'home'
   const [phase, setPhase] = useState<'landing' | 'shattering' | 'home'>(() =>
@@ -117,18 +122,21 @@ export default function App() {
         />
       )}
 
-      {/* Step 1: Full 3D WebGL Multi-Step Landing Experience */}
+      {/* Step 1: Full 3D WebGL Multi-Step Landing Experience + Semantic Crawlable Indexable Document */}
       {phase === 'landing' && (
-        <div className="fixed inset-0 z-40">
-          <Mas3DScene
-            ref={landingSceneRef}
-            mode="landing"
-            metrics={metrics}
-            active={true}
-            onStabilized={handleLandingStabilized}
-            onSceneClick={handleLandingClick}
-          />
-        </div>
+        <>
+          <SeoCrawlableContent />
+          <div className="fixed inset-0 z-40">
+            <Mas3DScene
+              ref={landingSceneRef}
+              mode="landing"
+              metrics={metrics}
+              active={true}
+              onStabilized={handleLandingStabilized}
+              onSceneClick={handleLandingClick}
+            />
+          </div>
+        </>
       )}
 
       {/* Step 2: Interactive Radial Spiderweb Glass Shatter Transition */}

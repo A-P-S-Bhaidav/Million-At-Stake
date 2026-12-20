@@ -57,7 +57,9 @@ export default function ContactSection({
                   <div className="flex items-center gap-4">
                     <img
                       src={person.photo}
-                      alt={person.name}
+                      alt={`${person.name} — Million At Stake Coordinator, E-Cell IIT Kharagpur`}
+                      width={160}
+                      height={160}
                       loading="lazy"
                       decoding="async"
                       className="h-16 w-16 shrink-0 aspect-square rounded-full border border-white/15 object-cover sm:h-20 sm:w-20"
