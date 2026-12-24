@@ -307,13 +307,6 @@ export const MAS_COORDINATORS: MasCoordinator[] = [
     phone: '+91 88560 56633',
     photo: '/coordinators/krishna.jpg',
   },
-  {
-    id: 'ritesh',
-    name: 'Ritesh Torne',
-    email: 'ritesh.torne@ecell-iitkgp.co.in',
-    phone: '+91 86239 71477',
-    photo: '/coordinators/ritesh.jpg',
-  },
 ];
 
 export const MAS_GALLERY_PHOTOS: MasPhotoItem[] = [
